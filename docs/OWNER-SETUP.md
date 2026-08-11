@@ -217,11 +217,25 @@ submission writes a `status: 'rejected'` row and therefore burns the day's attem
 
 ---
 
-## 8. Decisions still needed from you
+## 8. Decisions
 
-- [ ] **AI training crawlers** — `robots.txt` must name them explicitly. Are GPTBot,
-      ClaudeBot, CCBot, Google-Extended and PerplexityBot **allowed** or **blocked**?
-      This is a business decision, not a technical default, so nothing is assumed.
-- [ ] **`PRESCREEN_THRESHOLD`** — calibrate per §5 before launch.
+### Settled
+
+- **AI crawlers — allowed.** `robots.txt` explicitly permits GPTBot, ClaudeBot, CCBot,
+  Google-Extended and PerplexityBot, matching the launched.tools decision. The rule is
+  driven by a single constant so reversing it is a one-line change.
+- **Page scope.** Built: home, `/tools`, `/tools/[slug]`, `/categories`,
+  `/categories/[slug]`, the submit flow, the maker dashboard, the admin console, plus
+  **About** and **Contact** from the design handoff. Not built: the handoff's **Blog**
+  (no posts collection at launch) and **Launchpad** (its launch board is built on
+  upvotes and hearts, which this directory does not have).
+
+### Still needed from you
+
+- [ ] **`PRESCREEN_THRESHOLD`** — calibrate per §5 before launch. This is the one setting
+      that cannot be sensibly defaulted.
 - [ ] **Launch lever** — use the `noindex` + weekly index-drip release, or publish all
       curated pages immediately?
+- [ ] **Placeholder figures.** The design handoff hardcodes "400 tools", "20 categories",
+      "2,100+ makers" and "© 2026". These render from real counts where a real count
+      exists; any remaining marketing figure needs your sign-off before launch.
