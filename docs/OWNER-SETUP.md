@@ -1,0 +1,227 @@
+# Owner setup — saasgrow.ai
+
+Every external account belongs to you. Nothing in this repository contains a real
+credential, and the build was developed against none: with an empty `.env` the stack
+boots and the whole submit flow can be exercised locally using a mock scorer and a local
+email outbox.
+
+This document is the handoff. Work top to bottom — each entry says **which service** the
+variable belongs on, **where you create it**, the **exact value format**, and a
+**done when** check you can run to prove it took effect.
+
+> Status: this file grows as the build progresses. Sections marked **(phase N)** are
+> filled in when that phase lands. The variable inventory below is already complete —
+> `.env.example` is its machine-readable twin and the two are kept in sync.
+
+---
+
+## 0. Before you start
+
+You will need accounts on:
+
+| Service | Used for | Cost at launch |
+|---|---|---|
+| [Railway](https://railway.app) | Postgres, `api` service, `cms` service | Paid (hobby tier is enough) |
+| [Cloudflare](https://dash.cloudflare.com) | Pages (web), R2 (media), Turnstile, DNS | Free tiers are enough |
+| [Resend](https://resend.com) | Transactional email (OTP, magic links, badge notices) | Free tier is enough |
+| [Google Cloud](https://console.cloud.google.com) | Google sign-in client id | Free |
+| [Anthropic](https://console.anthropic.com) | Submission scorer | Pay per use |
+
+You do **not** need all of them to go live. The graceful-degradation table in §6 says
+exactly what happens when each one is absent.
+
+---
+
+## 1. Secrets you generate yourself
+
+These are not issued by any provider — you create them once and paste the same value
+into more than one service.
+
+### `PAYLOAD_SECRET`
+- **Services:** `api` **and** `cms` — the values must be **identical**. It signs founder
+  sessions, admin sessions, magic links and prescreen tickets; if the two services
+  disagree, every token minted by one is rejected by the other.
+- **Create it:**
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+- **Format:** 64 hex characters. No quotes, no whitespace.
+- **Done when:** you can sign in to the Payload admin at `https://<cms-domain>/admin`,
+  reload the page, and remain signed in.
+
+### `CRON_SECRET`
+- **Service:** `api` only.
+- **Create it:** same command as above. Use a **different** value from `PAYLOAD_SECRET`.
+- **Format:** 64 hex characters.
+- **Done when:**
+  ```bash
+  curl -X POST https://<api-domain>/internal/cron/badge-daily -H "x-cron-secret: <value>"
+  ```
+  returns `200`, and the same call without the header returns `401`.
+
+---
+
+## 2. Database — Railway Postgres
+
+### `DATABASE_URL`
+- **Services:** `api` **and** `cms`, identical values.
+- **Where:** Railway → your project → **New** → **Database** → **PostgreSQL**. Railway
+  exposes it as `${{Postgres.DATABASE_URL}}`; reference that variable rather than
+  pasting the literal string, so credential rotation propagates automatically.
+- **Format:** `postgres://user:password@host:port/database`
+- **Done when:** the `cms` service boots and its deploy logs show `payload migrate`
+  applying migrations, and:
+  ```bash
+  psql "$DATABASE_URL" -c "select name, batch from payload_migrations order by id;"
+  ```
+  lists your migrations with **no row whose `batch` is `-1`**.
+
+> ⚠️ **Never point a local dev server at this URL.** A dev-mode Payload performs a schema
+> push that writes a `batch: -1` marker, after which the `cms` container hangs forever on
+> boot waiting for a prompt it has no terminal to answer — a full outage, not a failed
+> deploy. The config in `packages/payload-config/src/db.ts` refuses to push unless the
+> database host is `localhost`, but do not rely on that as your only guard.
+
+---
+
+## 3. Web build — Cloudflare Pages
+
+`PUBLIC_*` variables are **inlined into the client bundle at build time**. Changing one
+requires a rebuild, not just a restart, and nothing secret may ever carry the prefix.
+
+Set these under Pages → your project → **Settings** → **Environment variables**
+(Production).
+
+| Variable | Value | Notes |
+|---|---|---|
+| `PUBLIC_SITE_URL` | `https://saasgrow.ai` | No trailing slash. Drives canonicals, sitemap, JSON-LD, and the badge host string. |
+| `PUBLIC_API_URL` | `https://<api-domain>` | The Railway `api` domain. |
+| `PUBLIC_CMS_URL` | `https://<cms-domain>` | The Railway `cms` domain. |
+| `PUBLIC_GOOGLE_CLIENT_ID` | see §5 | Empty → Google button does not render. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | see §5 | Empty → Turnstile widget does not render. |
+
+**Done when:** `curl -sI https://saasgrow.ai/` returns `200` with
+`cache-control: public, max-age=0, s-maxage=300`.
+
+---
+
+## 4. Email — Resend
+
+### `EMAIL_API_KEY`
+- **Service:** `api`.
+- **Where:** Resend → **API Keys** → **Create API Key** (sending permission is enough).
+- **Format:** starts with `re_`.
+- **Done when:** requesting an OTP on the live site delivers a real email, and
+  `GET /health` on the api reports `"email": "resend"` instead of `"log"`.
+
+### `EMAIL_FROM`
+- **Service:** `api`.
+- **Where:** Resend → **Domains** → add `saasgrow.ai` and complete the DNS records
+  (Cloudflare DNS, §7). Sending fails until the domain shows **Verified**.
+- **Format:** `saasgrow.ai <hello@saasgrow.ai>` — display name plus angle-bracketed
+  address.
+- **Done when:** Resend's domain page shows Verified and a test send is not quarantined.
+
+### `EMAIL_PROVIDER`
+Leave **empty**. The provider auto-selects: `resend` when `EMAIL_API_KEY` is present,
+`log` otherwise. Set it to `log` only if you want to deliberately silence outbound mail.
+
+---
+
+## 5. Anti-abuse and sign-in
+
+### `ANTHROPIC_API_KEY` and `SCORER_PROVIDER`
+- **Service:** `api`.
+- **Where:** Anthropic Console → **API keys**. Set a monthly spend limit on the key.
+- **Format:** starts with `sk-ant-`.
+- **`SCORER_PROVIDER`:** leave empty to auto-select. Set to `mock` to force the
+  deterministic scorer even with a key present — useful for load-testing the flow
+  without spending money.
+- **Done when:** `GET /health` reports `"scorer": "claude"`, and a submission produces a
+  non-seeded `ai_score` in the `tools` row.
+
+### `PRESCREEN_THRESHOLD` — **must be calibrated before launch**
+- **Service:** `api`. The committed value is a placeholder, **not** a calibrated
+  threshold, and shipping it unchanged will either flood the directory or reject good
+  tools.
+- **How to calibrate:** collect 5–6 representative submissions for *this* niche — a
+  mix of genuinely good SaaS growth tools and plausible junk. Score each one **three
+  times** (run-to-run jitter is real). You will see two clusters. Set the threshold in
+  the **middle of the gap** between them, and record the calibration data in a comment
+  next to the value.
+- **Format:** integer, 0–100.
+- **Done when:** every tool in your "good" set passes on all three runs, and every tool
+  in your "junk" set fails on all three.
+
+### `GOOGLE_CLIENT_ID` / `PUBLIC_GOOGLE_CLIENT_ID`
+- **Services:** `api` (as `GOOGLE_CLIENT_ID`) and the **web build** (as
+  `PUBLIC_GOOGLE_CLIENT_ID`) — the **same value** in both. The api uses it to check the
+  `aud` claim on the credential; the web build uses it to render the button.
+- **Where:** Google Cloud Console → **APIs & Services** → **Credentials** → **Create
+  credentials** → **OAuth client ID** → *Web application*. Add `https://saasgrow.ai` to
+  **Authorized JavaScript origins**.
+- **Format:** ends in `.apps.googleusercontent.com`.
+- **Done when:** the Google button renders on the live site and completing it produces
+  an `accounts` row with `verified: true` without an OTP step.
+
+### `TURNSTILE_SECRET_KEY` / `PUBLIC_TURNSTILE_SITE_KEY`
+- **Services:** secret on `api`, site key in the **web build**.
+- **Where:** Cloudflare dashboard → **Turnstile** → **Add site** (domain
+  `saasgrow.ai`). You get a site key (public) and a secret key (private).
+- **Format:** site key starts `0x4AAAAAAA`; secret key starts `0x4AAAAAAA` too — do not
+  mix them up.
+
+> ⚠️ **Deploy order, permanently.** Deploy the **web build carrying the site key first**,
+> confirm the widget renders, and only then set the secret on the api. The reverse order
+> means the api demands a token the page is not producing, and **every signup returns
+> 400** until the web build catches up.
+
+- **Done when:** the widget is visible on the signup form, a normal signup succeeds, and
+  a `POST` to the signup endpoint with no Turnstile token returns `400`.
+
+---
+
+## 6. What happens with nothing configured
+
+This is the local-development contract, and also the honest answer to "what breaks if I
+skip this one".
+
+| Missing | Behaviour | Where you see it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Scorer uses a deterministic mock: seeded scores, keyword-triggered hard-rejects | `GET /health` → `scorer: mock` |
+| `EMAIL_API_KEY` | Each email is written as HTML to `apps/api/.outbox/` — **read your local OTP code out of that file** | `GET /health` → `email: log` |
+| `TURNSTILE_SECRET_KEY` | Server-side verification is a no-op pass | `GET /health` → `turnstile: no-op pass` |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Widget is not rendered | Signup form has no challenge |
+| `R2_BUCKET` / `R2_ACCOUNT_ID` | S3 plugin stays **registered but disabled**; uploads go to local disk | Files appear under `apps/cms/media/` |
+| `PUBLIC_GOOGLE_CLIENT_ID` | Google button is not rendered; email OTP is the only path | Sign-in page shows email only |
+| `CF_ACCOUNT_ID` / `CF_BROWSER_RENDER_TOKEN` | JS-render badge fallback stays inert; a raw-HTML miss is simply "not found" | Badge verify never renders JS |
+
+---
+
+## 7. Media, DNS, and quotas *(phase 5)*
+
+`R2_*` and the DNS cutover are documented in `docs/DEPLOY.md`, which is written in
+phase 5 as an ordered runbook with a verification command per step. The variable
+inventory for them is already in `.env.example`.
+
+Remaining quota knobs, all on `api`, all safe at their defaults:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `FREE_DAILY_PER_EMAIL_CAP` | `1` | Submissions per email address per UTC day |
+| `FREE_DAILY_GLOBAL_CAP` | `50` | Submissions site-wide per UTC day |
+| `INDEX_DRIP_BATCH` | `25` | Curated pages de-noindexed per weekly drip run |
+
+Both caps are enforced by **counting rows**, never stored counters — a rejected
+submission writes a `status: 'rejected'` row and therefore burns the day's attempt.
+
+---
+
+## 8. Decisions still needed from you
+
+- [ ] **AI training crawlers** — `robots.txt` must name them explicitly. Are GPTBot,
+      ClaudeBot, CCBot, Google-Extended and PerplexityBot **allowed** or **blocked**?
+      This is a business decision, not a technical default, so nothing is assumed.
+- [ ] **`PRESCREEN_THRESHOLD`** — calibrate per §5 before launch.
+- [ ] **Launch lever** — use the `noindex` + weekly index-drip release, or publish all
+      curated pages immediately?

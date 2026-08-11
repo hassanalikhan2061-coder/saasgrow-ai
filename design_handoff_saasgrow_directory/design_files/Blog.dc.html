@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Blog" hint-size="100%,76px"></dc-import>
+
+  <div style="max-width: 1200px; margin: 0 auto; padding: 44px 48px 20px;">
+    <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 46px; letter-spacing: -.03em; color: #14140f;">The saasgrow blog</div>
+    <div style="color:#6a6a60; font-size: 18px; margin-top: 8px;">Launch playbooks, SEO tactics and lessons from the makers we list.</div>
+    <div style="display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;">
+      <span style="background:#14140f; color:#fff; font-weight:600; font-size:14px; padding:8px 16px; border-radius:999px;">All</span>
+      <sc-for list="{{ topics }}" as="t" hint-placeholder-count="5"><span style="background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:500; font-size:14px; padding:8px 16px; border-radius:999px;">{{ t }}</span></sc-for>
+    </div>
+  </div>
+
+  <!-- featured -->
+  <div style="max-width: 1200px; margin: 0 auto; padding: 20px 48px 8px;">
+    <a href="Blog.dc.html" style="display:grid; grid-template-columns: 1.1fr 1fr; gap:0; background:#fff; border:1px solid #e7e5dd; border-radius:20px; overflow:hidden; text-decoration:none;">
+      <div style="min-height:320px; background:repeating-linear-gradient(45deg,#eceae3 0 12px,#f4f3ee 12px 24px); display:flex; align-items:flex-end; padding:20px;">
+        <span style="font-family:'JetBrains Mono',monospace; color:#9a9a90; font-size:12px; background:#fff; padding:4px 10px; border-radius:6px;">cover image</span>
+      </div>
+      <div style="padding:40px 44px; display:flex; flex-direction:column; justify-content:center;">
+        <span style="align-self:flex-start; background:#e8f6ee; color:#0f9d58; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px;">FEATURED · {{ featured.topic }}</span>
+        <div style="font-family:'Space Grotesk'; font-weight:700; font-size:30px; line-height:1.15; letter-spacing:-.02em; color:#14140f; margin-top:16px;">{{ featured.title }}</div>
+        <div style="color:#55554f; font-size:16px; margin-top:12px; line-height:1.6;">{{ featured.excerpt }}</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:22px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:#14140f; color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:14px;">{{ featured.authorInitials }}</div>
+          <div><div style="font-weight:600; font-size:14px; color:#14140f;">{{ featured.author }}</div><div style="color:#8a8a80; font-size:13px;">{{ featured.date }} · {{ featured.read }}</div></div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- grid -->
+  <div style="max-width: 1200px; margin: 0 auto; padding: 26px 48px 64px;">
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:22px;">
+      <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6">
+        <a href="Blog.dc.html" style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; overflow:hidden; text-decoration:none; transition:box-shadow .18s, transform .18s;" style-hover="{{ cardHover }}">
+          <div style="height:180px; background:{{ p.cover }}; display:flex; align-items:flex-end; padding:14px;">
+            <span style="font-family:'JetBrains Mono',monospace; color:#8a8a80; font-size:11px; background:#fff; padding:3px 8px; border-radius:5px;">cover image</span>
+          </div>
+          <div style="padding:22px;">
+            <span style="background:#f0efe9; color:#5b5b52; font-size:12px; font-weight:600; padding:4px 10px; border-radius:7px;">{{ p.topic }}</span>
+            <div style="font-family:'Space Grotesk'; font-weight:700; font-size:19px; line-height:1.25; color:#14140f; margin-top:14px;">{{ p.title }}</div>
+            <div style="color:#6a6a60; font-size:14px; margin-top:8px; line-height:1.5;">{{ p.excerpt }}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:18px; color:#8a8a80; font-size:13px;">
+              <span style="font-weight:600; color:#14140f;">{{ p.author }}</span> · {{ p.date }} · {{ p.read }}
+            </div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+
+    <!-- newsletter -->
+    <div style="background:#14140f; border-radius:22px; padding:44px 48px; margin-top:36px; display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;">
+      <div>
+        <div style="font-family:'Space Grotesk'; font-weight:700; font-size:28px; color:#fff; letter-spacing:-.02em;">Get the weekly growth digest</div>
+        <div style="color:#a8a89f; font-size:16px; margin-top:8px;">New tools, launch tactics and the weekly Chart — every Monday.</div>
+      </div>
+      <div style="display:flex; gap:10px; background:#fff; border-radius:12px; padding:6px 6px 6px 18px; min-width:360px;">
+        <input placeholder="you@company.com" style="flex:1; border:none; outline:none; background:transparent; font-family:'Plus Jakarta Sans'; font-size:15px; color:#14140f;" />
+        <button style="background:#0f9d58; color:#fff; border:none; border-radius:9px; padding:11px 20px; font-family:'Plus Jakarta Sans'; font-weight:600; font-size:15px; cursor:pointer;">Subscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  renderVals() {
+    const covers = [
+      'repeating-linear-gradient(45deg,#e6f0ea 0 12px,#eff6f1 12px 24px)',
+      'repeating-linear-gradient(45deg,#e9ecf7 0 12px,#f1f3fa 12px 24px)',
+      'repeating-linear-gradient(45deg,#f7ece9 0 12px,#faf1ef 12px 24px)',
+      'repeating-linear-gradient(45deg,#f2eee6 0 12px,#f7f4ee 12px 24px)',
+      'repeating-linear-gradient(45deg,#e6f2f5 0 12px,#eff7f9 12px 24px)',
+      'repeating-linear-gradient(45deg,#f0ecf7 0 12px,#f5f1fa 12px 24px)'
+    ];
+    const posts = [
+      { topic: 'Data', title: 'The 20 SaaS categories founders search most in 2026', excerpt: 'We looked at 400 listings and thousands of searches. Here is what people actually look for.', author: 'Maya Okonkwo', date: 'Aug 6', read: '6 min' },
+      { topic: 'SEO', title: 'Dofollow backlinks: what they actually do for your launch', excerpt: 'A plain-English guide to directory backlinks and why they still move the needle.', author: 'Dev Patel', date: 'Aug 2', read: '5 min' },
+      { topic: 'Guides', title: 'From zero to featured: a maker’s launch checklist', excerpt: 'Everything to prepare before you hit submit — assets, copy, timing and the badge.', author: 'Lena Fischer', date: 'Jul 28', read: '8 min' },
+      { topic: 'Trends', title: 'Why AI search is the new discovery channel', excerpt: 'Being cited by AI assistants is the traffic source nobody optimises for yet.', author: 'Sam Rivera', date: 'Jul 21', read: '7 min' },
+      { topic: 'Design', title: 'Pricing pages that convert: 9 patterns we love', excerpt: 'Real teardowns of pricing layouts from tools in our directory.', author: 'Aria Cohen', date: 'Jul 15', read: '9 min' },
+      { topic: 'Product', title: 'How we vet every tool before it goes live', excerpt: 'Our review process, the red flags we watch for, and why quality beats quantity.', author: 'Maya Okonkwo', date: 'Jul 9', read: '4 min' }
+    ];
+    const ai = n => n.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return {
+      topics: ['Guides', 'SEO', 'Data', 'Design', 'Trends', 'Product'],
+      featured: { topic: 'Product', title: 'Building a directory AI assistants actually cite', excerpt: 'Discovery is shifting from search boxes to AI answers. Here is how we restructured saasgrow so both humans and agents can find the right tool — and what it means for every maker who lists with us.', author: 'Maya Okonkwo', authorInitials: 'MO', date: 'Aug 9, 2026', read: '10 min read' },
+      posts: posts.map((p, i) => ({ ...p, cover: covers[i % covers.length] })),
+      cardHover: { boxShadow: '0 18px 42px -28px rgba(0,0,0,.5)', transform: 'translateY(-3px)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

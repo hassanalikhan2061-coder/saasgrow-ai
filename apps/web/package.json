@@ -1,0 +1,25 @@
+{
+  "name": "@saasgrow/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "12.6.13",
+    "@astrojs/react": "4.4.2",
+    "astro": "5.18.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.6",
+    "@types/react": "19.2.6",
+    "@types/react-dom": "19.2.4",
+    "typescript": "5.9.3"
+  }
+}

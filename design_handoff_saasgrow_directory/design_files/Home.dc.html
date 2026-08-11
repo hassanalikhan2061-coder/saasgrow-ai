@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+  .cat-rail { scrollbar-width: none; -ms-overflow-style: none; cursor: grab; }
+  .cat-rail::-webkit-scrollbar { display: none; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Home" hint-size="100%,76px"></dc-import>
+
+  <!-- hero -->
+  <div style="max-width: 1280px; margin: 0 auto; padding: 40px 48px 0;">
+    <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px; align-items: end;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; background: #eae9e2; border: 1px solid #dddbd2; border-radius: 999px; padding: 6px 14px; font-size: 13px; color: #5b5b52; font-weight: 600;">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #0f9d58;"></span> {{ totalLabel }} tools · 20 categories · updated hourly
+        </div>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 76px; line-height: .98; letter-spacing: -.035em; color: #14140f; margin-top: 22px;">The shortcut to<br>the <span style="color:#0f9d58;">right</span> SaaS.</div>
+        <div style="color: #6a6a60; font-size: 19px; margin-top: 20px; max-width: 520px; line-height: 1.5;">Skip the endless tabs. Search a curated index of tools that actually help founders ship and grow.</div>
+        <div style="margin-top: 30px; background: #fff; border: 1px solid #e4e2da; border-radius: 16px; display: flex; align-items: center; padding: 8px 8px 8px 20px; max-width: 560px; box-shadow: 0 14px 34px -22px rgba(0,0,0,.4);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a399" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+          <input placeholder="Search 400 tools &amp; 20 categories" style="border:none; outline:none; background:transparent; font-family:'Plus Jakarta Sans'; color:#14140f; font-size:17px; margin-left:12px; flex:1;" />
+          <a href="Discover.dc.html" style="background:#14140f; color:#fff; font-weight:600; font-size:15px; padding:11px 22px; border-radius:11px;">Search</a>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; align-items: center;">
+          <span style="color:#8a8a80; font-size:14px;">Popular:</span>
+          <a href="Discover.dc.html" style="background:#eae9e2; color:#4f4f47; font-size:14px; font-weight:500; padding:6px 14px; border-radius:999px;">AI writing</a>
+          <a href="Discover.dc.html" style="background:#eae9e2; color:#4f4f47; font-size:14px; font-weight:500; padding:6px 14px; border-radius:999px;">Analytics</a>
+          <a href="Discover.dc.html" style="background:#eae9e2; color:#4f4f47; font-size:14px; font-weight:500; padding:6px 14px; border-radius:999px;">No-code</a>
+          <a href="Discover.dc.html" style="background:#eae9e2; color:#4f4f47; font-size:14px; font-weight:500; padding:6px 14px; border-radius:999px;">SEO</a>
+        </div>
+      </div>
+
+      <!-- trending leaderboard -->
+      <div style="background: #14140f; border-radius: 20px; padding: 26px; color: #fff;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 18px;">Trending today</div>
+          <a href="Discover.dc.html" style="color:#0f9d58; font-size: 13px; font-weight: 600;">View all ↗</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 18px;">
+          <sc-for list="{{ trending }}" as="t" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; background: {{ t.rowBg }};">
+              <span style="font-family:'Space Grotesk'; font-weight:700; color:{{ t.rankColor }}; font-size:17px; width:16px;">{{ t.rank }}</span>
+              <div style="width:38px; height:38px; border-radius:10px; background:{{ t.tint }}; color:{{ t.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700;">{{ t.initials }}</div>
+              <div style="flex:1;"><div style="font-weight:600; font-size:15px;">{{ t.name }}</div><div style="color:#8f8f86; font-size:12px;">{{ t.cat }}</div></div>
+              <span style="color:{{ t.voteColor }}; font-size:13px; font-weight:700;">▲ {{ t.votes }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border-top: 1px solid #2a2a22; margin-top: 14px; padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display:flex; align-items:center; gap:8px; color:#8f8f86; font-size:13px;"><span style="width:7px; height:7px; border-radius:50%; background:#0f9d58;"></span> New tools added daily</div>
+          <a href="Launches.dc.html" style="color:#0f9d58; font-size:13px; font-weight:600;">Vote now ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- category rail -->
+    <div class="cat-rail" ref="{{ railRef }}" onMouseDown="{{ railDown }}" onMouseMove="{{ railMove }}" onMouseUp="{{ railUp }}" onMouseLeave="{{ railUp }}" style="display: flex; gap: 10px; padding: 40px 0 8px; overflow-x: auto; user-select: none;">
+      <a href="Discover.dc.html" onClick="{{ railClick }}" style="flex:0 0 auto; white-space:nowrap; background:#14140f; color:#fff; font-weight:600; font-size:14px; padding:9px 18px; border-radius:999px;">All</a>
+      <sc-for list="{{ railCats }}" as="c" hint-placeholder-count="20">
+        <a href="{{ c.href }}" onClick="{{ railClick }}" style="flex:0 0 auto; white-space:nowrap; background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:500; font-size:14px; padding:9px 18px; border-radius:999px;">{{ c.name }}</a>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- fresh this week grid -->
+  <div style="max-width: 1280px; margin: 0 auto; padding: 26px 48px 60px;">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px;">
+      <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 24px; color: #14140f;">Fresh this week</div>
+      <a href="Discover.dc.html" style="font-weight: 600; font-size: 14px;">Browse all {{ totalLabel }} →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;">
+      <sc-for list="{{ fresh }}" as="p" hint-placeholder-count="6">
+        <div style="background:#fff; border:1px solid #e7e5dd; border-radius:16px; padding:20px; transition: box-shadow .18s, transform .18s;" style-hover="{{ cardHover }}">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="width:48px; height:48px; border-radius:12px; background:{{ p.tint }}; color:{{ p.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:20px;">{{ p.initials }}</div>
+            <span style="border:1px solid #e4e2da; color:#6a6a60; font-size:13px; font-weight:600; padding:5px 12px; border-radius:999px;">▲ {{ p.votes }}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:16px;">
+            <span style="font-family:'Space Grotesk'; font-weight:700; font-size:17px; color:#14140f;">{{ p.name }}</span>
+            <sc-if value="{{ p.isNew }}" hint-placeholder-val="{{ true }}"><span style="background:#e8f6ee; color:#0f9d58; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">NEW</span></sc-if>
+          </div>
+          <div style="color:#6a6a60; font-size:14px; margin-top:6px; line-height:1.5;">{{ p.tagline }}</div>
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <sc-for list="{{ p.tags }}" as="tag" hint-placeholder-count="2"><span style="background:#f0efe9; color:#5b5b52; font-size:12px; font-weight:600; padding:4px 10px; border-radius:7px;">{{ tag }}</span></sc-for>
+            <span style="background:{{ p.priceTint }}; color:{{ p.priceFg }}; font-size:12px; font-weight:600; padding:4px 10px; border-radius:7px;">{{ p.pricing }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- submit CTA band -->
+  <div style="max-width: 1280px; margin: 0 auto 60px; padding: 0 48px;">
+    <div style="background: #14140f; border-radius: 22px; padding: 48px 54px; display: flex; align-items: center; justify-content: space-between; gap: 30px;">
+      <div>
+        <div style="font-family:'Space Grotesk'; font-weight:700; font-size:32px; color:#fff; letter-spacing:-.02em;">Built something founders need?</div>
+        <div style="color:#a8a89f; font-size:17px; margin-top:10px;">List it free, get a dofollow backlink, and compete for weekly recognition.</div>
+      </div>
+      <a href="Submit.dc.html" style="background:#0f9d58; color:#fff; font-weight:700; font-size:16px; padding:16px 30px; border-radius:999px; white-space:nowrap;">Submit a tool →</a>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  railRef = React.createRef();
+  _drag = { down: false, moved: false, x: 0, left: 0 };
+  railDown = (e) => { const el = this.railRef.current; if (!el) return; this._drag = { down: true, moved: false, x: e.pageX, left: el.scrollLeft }; el.style.cursor = 'grabbing'; };
+  railMove = (e) => { const el = this.railRef.current; const d = this._drag; if (!el || !d.down) return; const dx = e.pageX - d.x; if (Math.abs(dx) > 4) d.moved = true; el.scrollLeft = d.left - dx; };
+  railUp = () => { const el = this.railRef.current; if (el) el.style.cursor = 'grab'; this._drag.down = false; };
+  railClick = (e) => { if (this._drag && this._drag.moved) { e.preventDefault(); this._drag.moved = false; } };
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { categories: [], total: 0 }; }
+  renderVals() {
+    const data = this.getData();
+    const cats = data.categories || [];
+    const flat = [];
+    cats.forEach(c => (c.products || []).forEach(p => flat.push({ ...p, cat: c.name })));
+    const byVotes = [...flat].sort((a, b) => b.votes - a.votes);
+    const priceTints = { 'Free': ['#e8f6ee', '#0f9d58'], 'Freemium': ['#eef1ff', '#4f46e5'], 'Paid': ['#f0efe9', '#5b5b52'], 'Free trial': ['#fff2e6', '#c2410c'] };
+    const decorate = p => { const pt = priceTints[p.pricing] || priceTints['Free']; return { ...p, priceTint: pt[0], priceFg: pt[1] }; };
+
+    const trending = byVotes.slice(0, 3).map((p, i) => ({
+      ...p, rank: i + 1, initials: p.initials, cat: p.cat, votes: p.votes,
+      rowBg: i === 0 ? '#1e1e18' : 'transparent',
+      rankColor: i === 0 ? '#0f9d58' : '#6a6a60',
+      voteColor: i === 0 ? '#0f9d58' : '#c8c8bf'
+    }));
+
+    const fresh = [...flat].filter(p => p.isNew).sort((a, b) => b.votes - a.votes);
+    const freshFill = fresh.length >= 6 ? fresh.slice(0, 6) : [...fresh, ...byVotes].slice(0, 6);
+
+    return {
+      totalLabel: (data.total || 0).toLocaleString(),
+      railRef: this.railRef,
+      railDown: this.railDown,
+      railMove: this.railMove,
+      railUp: this.railUp,
+      railClick: this.railClick,
+      trending,
+      fresh: freshFill.map(decorate),
+      railCats: cats.map(c => ({ name: c.name.replace(' & ', ' & '), href: 'Discover.dc.html#cat-' + c.id })),
+      cardHover: { boxShadow: '0 18px 40px -26px rgba(0,0,0,.45)', transform: 'translateY(-2px)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

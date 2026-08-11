@@ -1,0 +1,43 @@
+---
+import '../styles/tokens.css';
+import { SITE_URL } from '../lib/env';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Pages that are per-user or live must opt out of the edge cache. */
+  cacheable?: boolean;
+}
+
+const { title, description = '', cacheable = true } = Astro.props;
+
+// SSR pages are edge-cached, so anything per-user or live is fetched client-side from
+// an island instead of being rendered here.
+if (cacheable) {
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300');
+} else {
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+}
+
+const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "saasgrow",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:web": "pnpm --filter @saasgrow/web dev",
+    "dev:api": "pnpm --filter @saasgrow/api dev",
+    "dev:cms": "pnpm --filter @saasgrow/cms dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "seed": "pnpm --filter @saasgrow/payload-config seed",
+    "migrate": "pnpm --filter @saasgrow/cms migrate"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "turbo": "2.10.9",
+    "typescript": "5.9.3"
+  }
+}

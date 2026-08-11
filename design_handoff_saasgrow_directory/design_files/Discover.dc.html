@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+  html { scroll-behavior: smooth; }
+  .cat-rail { scrollbar-width: none; -ms-overflow-style: none; cursor: grab; }
+  .cat-rail::-webkit-scrollbar { display: none; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Discover" hint-size="100%,76px"></dc-import>
+
+  <!-- page header -->
+  <div style="max-width: 1320px; margin: 0 auto; padding: 40px 48px 24px;">
+    <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 44px; letter-spacing: -.03em; color: #14140f;">Discover {{ totalLabel }} tools</div>
+    <div style="color:#6a6a60; font-size: 18px; margin-top: 8px;">Browse the full index across 20 categories.</div>
+    <div style="margin-top: 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+      <div style="flex:1; min-width:320px; background: #fff; border: 1px solid #e4e2da; border-radius: 14px; display: flex; align-items: center; padding: 12px 18px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a399" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        <input placeholder="Search tools by name, tag or use case" style="border:none; outline:none; background:transparent; font-family:'Plus Jakarta Sans'; color:#14140f; font-size:16px; margin-left:12px; flex:1;" />
+      </div>
+      <div style="display:flex; gap:10px;">
+        <span style="background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:600; font-size:14px; padding:12px 18px; border-radius:12px;">Sort: Trending ↓</span>
+        <span style="background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:600; font-size:14px; padding:12px 18px; border-radius:12px;">Pricing: All</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- body -->
+  <div style="max-width: 1320px; margin: 0 auto; padding: 8px 48px 60px;">
+    <!-- draggable category strip -->
+    <div class="cat-rail" ref="{{ railRef }}" onMouseDown="{{ railDown }}" onMouseMove="{{ railMove }}" onMouseUp="{{ railUp }}" onMouseLeave="{{ railUp }}" style="position: sticky; top: 12px; z-index: 3; display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px; background: #f6f5f1; user-select: none;">
+      <div onClick="{{ selectAll }}" style="{{ allStyle }}">All <span style="opacity:.65;">{{ totalLabel }}</span></div>
+      <sc-for list="{{ sidebar }}" as="c" hint-placeholder-count="12">
+        <div onClick="{{ c.onClick }}" style="{{ c.style }}" style-hover="{{ c.hover }}">{{ c.name }} <span style="opacity:.55;">{{ c.count }}</span></div>
+      </sc-for>
+    </div>
+
+    <!-- category sections -->
+    <div id="top" style="display: flex; flex-direction: column; gap: 44px; margin-top: 28px;">
+      <sc-for list="{{ sections }}" as="c" hint-placeholder-count="4">
+        <div id="{{ c.anchor }}" style="scroll-margin-top: 20px;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
+            <div style="width: 40px; height: 40px; border-radius: 11px; background: {{ c.tint }}; color: {{ c.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:16px;">{{ c.initials }}</div>
+            <div style="flex:1;">
+              <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 22px; color: #14140f;">{{ c.name }}</div>
+              <div style="color:#8a8a80; font-size: 13px;">{{ c.count }} tools</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+            <sc-for list="{{ c.products }}" as="p" hint-placeholder-count="8">
+              <div style="background:#fff; border:1px solid #e7e5dd; border-radius:15px; padding:16px; transition: box-shadow .18s, transform .18s;" style-hover="{{ cardHover }}">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div style="width:42px; height:42px; border-radius:11px; background:{{ p.tint }}; color:{{ p.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:17px;">{{ p.initials }}</div>
+                  <span style="border:1px solid #eceae3; color:#6a6a60; font-size:12px; font-weight:600; padding:4px 9px; border-radius:999px;">▲ {{ p.votes }}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; margin-top:13px;">
+                  <span style="font-family:'Space Grotesk'; font-weight:700; font-size:15px; color:#14140f;">{{ p.name }}</span>
+                  <sc-if value="{{ p.isNew }}" hint-placeholder-val="{{ true }}"><span style="background:#e8f6ee; color:#0f9d58; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px;">NEW</span></sc-if>
+                </div>
+                <div style="color:#6a6a60; font-size:13px; margin-top:5px; line-height:1.45; min-height:37px;">{{ p.tagline }}</div>
+                <div style="display:flex; gap:6px; margin-top:12px; flex-wrap:wrap;">
+                  <span style="background:{{ p.priceTint }}; color:{{ p.priceFg }}; font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px;">{{ p.pricing }}</span>
+                  <span style="background:#f0efe9; color:#5b5b52; font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px;">{{ p.tag0 }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  state = { selected: 'all' };
+  railRef = React.createRef();
+  _drag = { down: false, moved: false, x: 0, left: 0 };
+  railDown = (e) => { const el = this.railRef.current; if (!el) return; this._drag = { down: true, moved: false, x: e.pageX, left: el.scrollLeft }; el.style.cursor = 'grabbing'; };
+  railMove = (e) => { const el = this.railRef.current; const d = this._drag; if (!el || !d.down) return; const dx = e.pageX - d.x; if (Math.abs(dx) > 4) d.moved = true; el.scrollLeft = d.left - dx; };
+  railUp = () => { const el = this.railRef.current; if (el) el.style.cursor = 'grab'; this._drag.down = false; };
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { categories: [], total: 0 }; }
+  componentDidMount() {
+    const h = (typeof location !== 'undefined' && location.hash || '').replace('#cat-', '');
+    if (h && h !== 'top' && h !== '') this.setState({ selected: h });
+  }
+  renderVals() {
+    const data = this.getData();
+    const cats = data.categories || [];
+    const selected = this.state.selected;
+    const priceTints = { 'Free': ['#e8f6ee', '#0f9d58'], 'Freemium': ['#eef1ff', '#4f46e5'], 'Paid': ['#f0efe9', '#5b5b52'], 'Free trial': ['#fff2e6', '#c2410c'] };
+    const catInitials = name => name.replace(/[^A-Za-z ]/g, '').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const decorate = p => { const pt = priceTints[p.pricing] || priceTints['Free']; return { ...p, priceTint: pt[0], priceFg: pt[1], tag0: (p.tags && p.tags[0]) || '' }; };
+    const base = { display: 'inline-flex', alignItems: 'center', gap: '7px', whiteSpace: 'nowrap', flex: '0 0 auto', fontSize: '14px', padding: '9px 16px', borderRadius: '999px', cursor: 'pointer', transition: 'background .12s, color .12s, border-color .12s' };
+    const activeStyle = { ...base, background: '#14140f', color: '#fff', fontWeight: 600, border: '1px solid #14140f' };
+    const idleStyle = { ...base, background: '#fff', color: '#4b4b46', fontWeight: 500, border: '1px solid #e4e2da' };
+    const setSel = id => () => { if (this._drag && this._drag.moved) { this._drag.moved = false; return; } this.setState({ selected: id }); if (typeof history !== 'undefined') history.replaceState(null, '', id === 'all' ? '#top' : '#cat-' + id); };
+    const shown = selected === 'all' ? cats : cats.filter(c => c.id === selected);
+    return {
+      totalLabel: (data.total || 0).toLocaleString(),
+      railRef: this.railRef,
+      railDown: this.railDown,
+      railMove: this.railMove,
+      railUp: this.railUp,
+      selectAll: setSel('all'),
+      allStyle: selected === 'all' ? activeStyle : idleStyle,
+      sidebar: cats.map(c => ({ name: c.name, count: c.count, onClick: setSel(c.id), style: c.id === selected ? activeStyle : idleStyle, hover: { background: '#f2f1ec', color: '#14140f' } })),
+      sections: shown.map(c => ({ anchor: 'cat-' + c.id, name: c.name, count: c.count, tint: c.tint, fg: c.fg, initials: catInitials(c.name), products: (c.products || []).map(decorate) })),
+      cardHover: { boxShadow: '0 16px 36px -26px rgba(0,0,0,.45)', transform: 'translateY(-2px)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

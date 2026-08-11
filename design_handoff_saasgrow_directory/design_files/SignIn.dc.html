@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+  input::placeholder { color: #a8a89f; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Sign in" hint-size="100%,76px"></dc-import>
+
+  <div style="max-width: 1080px; margin: 0 auto; padding: 48px;">
+    <div style="background:#fff; border:1px solid #e7e5dd; border-radius:24px; overflow:hidden; display:grid; grid-template-columns: 1fr 1fr; box-shadow:0 30px 80px -50px rgba(0,0,0,.4);">
+
+      <!-- form side -->
+      <div style="padding: 52px 54px;">
+        <div style="font-family:'Space Grotesk'; font-weight:700; font-size:34px; letter-spacing:-.02em; color:#14140f;">Welcome back</div>
+        <div style="color:#6a6a60; font-size:16px; margin-top:8px;">Sign in to save tools, vote, and submit your product.</div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:30px;">
+          <button style="display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; border:1px solid #e0ded6; border-radius:12px; padding:14px; font-family:'Plus Jakarta Sans'; font-weight:600; font-size:15px; color:#14140f; cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7A21.99 21.99 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.69 28.18a13.2 13.2 0 0 1 0-8.36v-5.7H4.34a22 22 0 0 0 0 19.76l7.35-5.7z"/><path fill="#EA4335" d="M24 9.5c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 2.92 29.93 1 24 1 15.4 1 7.96 5.94 4.34 13.12l7.35 5.7C13.42 13.37 18.27 9.5 24 9.5z"/></svg> Continue with Google
+          </button>
+          <button style="display:flex; align-items:center; justify-content:center; gap:10px; background:#14140f; border:1px solid #14140f; border-radius:12px; padding:14px; font-family:'Plus Jakarta Sans'; font-weight:600; font-size:15px; color:#fff; cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.5 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.3 10.3 0 0 0 22 12.3C22 6.6 17.5 2 12 2z"/></svg> Continue with GitHub
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px; margin:24px 0;">
+          <div style="flex:1; height:1px; background:#eceae3;"></div><span style="color:#a0a096; font-size:13px;">or</span><div style="flex:1; height:1px; background:#eceae3;"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div>
+            <label style="display:block; font-weight:600; font-size:14px; color:#14140f; margin-bottom:8px;">Email</label>
+            <input placeholder="you@company.com" style="width:100%; border:1px solid #e0ded6; border-radius:12px; padding:14px 16px; font-family:'Plus Jakarta Sans'; font-size:15px; color:#14140f; outline:none;" />
+          </div>
+          <div>
+            <label style="display:flex; justify-content:space-between; font-weight:600; font-size:14px; color:#14140f; margin-bottom:8px;">Password <a href="SignIn.dc.html" style="font-weight:500; font-size:13px;">Forgot?</a></label>
+            <input type="password" placeholder="••••••••" style="width:100%; border:1px solid #e0ded6; border-radius:12px; padding:14px 16px; font-family:'Plus Jakarta Sans'; font-size:15px; color:#14140f; outline:none;" />
+          </div>
+          <button style="background:#0f9d58; color:#fff; border:none; border-radius:12px; padding:15px; font-family:'Plus Jakarta Sans'; font-weight:700; font-size:16px; cursor:pointer; margin-top:4px;">Sign in</button>
+        </div>
+
+        <div style="color:#6a6a60; font-size:14px; margin-top:22px; text-align:center;">New to saasgrow? <a href="Submit.dc.html" style="font-weight:600;">Create an account</a></div>
+      </div>
+
+      <!-- brand side -->
+      <div style="background: radial-gradient(120% 120% at 100% 0%, #1e3a2a 0%, #14140f 60%); padding: 52px 54px; color:#fff; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:32px; height:32px; border-radius:9px; background:#0f9d58; display:flex; align-items:center; justify-content:center;"><div style="width:11px; height:11px; border-radius:3px; background:#fff; transform:rotate(45deg);"></div></div>
+          <span style="font-family:'Space Grotesk'; font-weight:700; font-size:19px;">saasgrow<span style="color:#0f9d58;">.ai</span></span>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:32px; line-height:1.1; letter-spacing:-.02em;">Join {{ makers }}+ founders growing with saasgrow.</div>
+          <div style="display:flex; flex-direction:column; gap:14px; margin-top:26px;">
+            <div style="display:flex; align-items:center; gap:12px; color:#d8d7cf; font-size:15px;"><span style="color:#0f9d58;">✓</span> Save and organise your favourite tools</div>
+            <div style="display:flex; align-items:center; gap:12px; color:#d8d7cf; font-size:15px;"><span style="color:#0f9d58;">✓</span> Upvote launches and shape the weekly Chart</div>
+            <div style="display:flex; align-items:center; gap:12px; color:#d8d7cf; font-size:15px;"><span style="color:#0f9d58;">✓</span> Submit your product for a dofollow backlink</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:18px;">
+          <div style="color:#d8d7cf; font-size:14px; line-height:1.5;">&ldquo;Listed our tool in minutes and got real signups the same week.&rdquo;</div>
+          <div style="color:#8f8f86; font-size:13px; margin-top:10px;">— indie maker, {{ total }} tools indexed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { total: 0 }; }
+  renderVals() {
+    const t = this.getData().total || 0;
+    return { makers: '2,100', total: t.toLocaleString() };
+  }
+}
+</script>
+</body>
+</html>

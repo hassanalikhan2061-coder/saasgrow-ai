@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Categories" hint-size="100%,76px"></dc-import>
+
+  <div style="max-width: 1280px; margin: 0 auto; padding: 40px 48px 20px;">
+    <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 44px; letter-spacing: -.03em; color: #14140f;">Browse by category</div>
+    <div style="color:#6a6a60; font-size: 18px; margin-top: 8px;">20 categories · {{ totalLabel }} tools hand-sorted for founders.</div>
+  </div>
+
+  <div style="max-width: 1280px; margin: 0 auto; padding: 20px 48px 64px;">
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;">
+      <sc-for list="{{ cards }}" as="c" hint-placeholder-count="12">
+        <a href="{{ c.href }}" style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; padding:24px; display:block; text-decoration:none; transition: box-shadow .18s, transform .18s;" style-hover="{{ cardHover }}">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="width:52px; height:52px; border-radius:14px; background:{{ c.tint }}; color:{{ c.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:20px;">{{ c.initials }}</div>
+            <span style="background:#f0efe9; color:#5b5b52; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px;">{{ c.count }}</span>
+          </div>
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:19px; color:#14140f; margin-top:16px;">{{ c.name }}</div>
+          <div style="color:#6a6a60; font-size:14px; margin-top:6px; line-height:1.5; min-height:42px;">{{ c.blurb }}</div>
+          <div style="display:flex; gap:7px; margin-top:14px; flex-wrap:wrap;">
+            <sc-for list="{{ c.samples }}" as="s" hint-placeholder-count="3"><span style="background:#f6f5f1; border:1px solid #eceae3; color:#5b5b52; font-size:12px; font-weight:600; padding:4px 10px; border-radius:7px;">{{ s }}</span></sc-for>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; margin-top:18px; color:#0f9d58; font-weight:600; font-size:14px;">Explore {{ c.count }} tools <span>→</span></div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { categories: [], total: 0 }; }
+  renderVals() {
+    const data = this.getData();
+    const cats = data.categories || [];
+    const catInitials = name => name.replace(/[^A-Za-z ]/g, '').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return {
+      totalLabel: (data.total || 0).toLocaleString(),
+      cards: cats.map(c => ({
+        name: c.name, count: c.count, tint: c.tint, fg: c.fg, blurb: c.blurb,
+        initials: catInitials(c.name),
+        href: 'Discover.dc.html#cat-' + c.id,
+        samples: (c.products || []).slice(0, 3).map(p => p.name)
+      })),
+      cardHover: { boxShadow: '0 18px 42px -26px rgba(0,0,0,.5)', transform: 'translateY(-3px)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

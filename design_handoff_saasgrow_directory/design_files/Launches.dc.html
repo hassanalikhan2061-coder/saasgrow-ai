@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="Launches" hint-size="100%,76px"></dc-import>
+
+  <div style="max-width: 1080px; margin: 0 auto; padding: 40px 48px 12px;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+      <div>
+        <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 44px; letter-spacing: -.03em; color: #14140f;">Launchpad</div>
+        <div style="color:#6a6a60; font-size: 18px; margin-top: 8px; max-width: 620px;">Fresh projects from the last 7 days. Vote to help them climb the weekly Chart — the top 3 win a badge and a dofollow backlink.</div>
+      </div>
+      <a href="Submit.dc.html" style="background:#14140f; color:#fff; font-weight:600; font-size:15px; padding:12px 22px; border-radius:999px; white-space:nowrap;">Launch yours →</a>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:26px; align-items:center;">
+      <span style="background:#14140f; color:#fff; font-weight:600; font-size:14px; padding:9px 18px; border-radius:999px;">This week</span>
+      <span style="background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:500; font-size:14px; padding:9px 18px; border-radius:999px;">Past week</span>
+      <span style="background:#fff; border:1px solid #e4e2da; color:#4f4f47; font-weight:500; font-size:14px; padding:9px 18px; border-radius:999px;">Past month</span>
+      <span style="margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:#eef8f1; border:1px solid #cfe9d9; color:#0f9d58; font-weight:600; font-size:13px; padding:8px 14px; border-radius:999px;"><span style="width:7px; height:7px; border-radius:50%; background:#0f9d58;"></span> Voting closes in 5d 22h</span>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; padding: 22px 48px 64px;">
+    <div style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; overflow:hidden;">
+      <sc-for list="{{ launches }}" as="p" hint-placeholder-count="10">
+        <div style="display:flex; align-items:center; gap:20px; padding:22px 24px; border-bottom:1px solid #f0efe9;">
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:20px; color:{{ p.rankColor }}; width:26px; text-align:center;">{{ p.rank }}</div>
+          <div style="width:64px; height:56px; border-radius:12px; background:{{ p.tint }}; color:{{ p.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:22px; flex-shrink:0;">{{ p.initials }}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span style="font-family:'Space Grotesk'; font-weight:700; font-size:18px; color:#14140f;">{{ p.name }}</span>
+              <sc-if value="{{ p.isNew }}" hint-placeholder-val="{{ true }}"><span style="background:#e8f6ee; color:#0f9d58; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;">NEW</span></sc-if>
+              <span style="background:{{ p.priceTint }}; color:{{ p.priceFg }}; font-size:11px; font-weight:600; padding:2px 8px; border-radius:6px;">{{ p.pricing }}</span>
+            </div>
+            <div style="color:#55554f; font-size:14px; margin-top:5px; line-height:1.5;">{{ p.tagline }}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:11px; flex-wrap:wrap;">
+              <span style="font-family:'JetBrains Mono',monospace; color:#9a9a90; font-size:12px;">built with</span>
+              <sc-for list="{{ p.stack }}" as="t" hint-placeholder-count="3"><span style="font-family:'JetBrains Mono',monospace; background:#f2f1ec; border:1px solid #e7e5dd; color:#5b5b52; font-size:11px; font-weight:500; padding:3px 8px; border-radius:6px;">{{ t }}</span></sc-for>
+              <span style="color:#a0a096; font-size:13px;">· {{ p.added }}</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+            <div style="width:40px; height:44px; border:1px solid #eceae3; border-radius:11px; display:flex; align-items:center; justify-content:center; color:#9a9a90;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5"/></svg>
+            </div>
+            <div style="min-width:56px; padding:6px 0; border:1.5px solid #0f9d58; border-radius:11px; text-align:center; background:#f2fbf5; box-shadow:0 0 0 3px rgba(15,157,88,.08);">
+              <div style="color:#0f9d58; font-size:12px;">▲</div>
+              <div style="font-family:'Space Grotesk'; font-weight:700; font-size:16px; color:#0f7a44;">{{ p.votes }}</div>
+            </div>
+            <div style="min-width:52px; padding:6px 0; border:1px solid #eceae3; border-radius:11px; text-align:center;">
+              <div style="color:#c46; font-size:12px;">♥</div>
+              <div style="font-family:'Space Grotesk'; font-weight:700; font-size:16px; color:#55554f;">{{ p.hearts }}</div>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+      <div style="padding:20px; text-align:center;">
+        <a href="Discover.dc.html" style="font-weight:600; font-size:14px;">See all projects →</a>
+      </div>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { categories: [], total: 0 }; }
+  renderVals() {
+    const data = this.getData();
+    const cats = data.categories || [];
+    const flat = [];
+    cats.forEach(c => (c.products || []).forEach(p => flat.push({ ...p, cat: c.name })));
+    const priceTints = { 'Free': ['#e8f6ee', '#0f9d58'], 'Freemium': ['#eef1ff', '#4f46e5'], 'Paid': ['#f0efe9', '#5b5b52'], 'Free trial': ['#fff2e6', '#c2410c'] };
+    const stacks = [['Next.js', 'Vercel', 'OpenAI'], ['React', 'Supabase', 'Stripe'], ['Astro', 'Cloudflare', 'Claude'], ['Vue', 'Netlify', 'Postgres'], ['Svelte', 'Railway', 'Anthropic'], ['Remix', 'Fly.io', 'Gemini']];
+    const added = ['Added today', 'Added today', 'Added 1 day ago', 'Added 2 days ago', 'Added 3 days ago', 'Added 4 days ago', 'Added 5 days ago', 'Added 6 days ago'];
+    // newest-feeling: prefer isNew, then fill; keep 10
+    const fresh = [...flat].filter(p => p.isNew);
+    const rest = [...flat].filter(p => !p.isNew).sort((a, b) => b.votes - a.votes);
+    const list = [...fresh, ...rest].slice(0, 10).sort((a, b) => b.votes - a.votes);
+    return {
+      launches: list.map((p, i) => {
+        const pt = priceTints[p.pricing] || priceTints['Free'];
+        return {
+          ...p, rank: i + 1,
+          rankColor: i === 0 ? '#0f9d58' : (i < 3 ? '#14140f' : '#b6b6ae'),
+          priceTint: pt[0], priceFg: pt[1],
+          stack: stacks[i % stacks.length],
+          added: added[i % added.length],
+          hearts: Math.max(0, Math.round(p.votes / 6))
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

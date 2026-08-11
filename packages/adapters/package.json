@@ -1,0 +1,22 @@
+{
+  "name": "@saasgrow/adapters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./scorer": "./src/scorer/index.ts",
+    "./email": "./src/email/index.ts",
+    "./screenshot": "./src/screenshot/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.116.0",
+    "resend": "6.19.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

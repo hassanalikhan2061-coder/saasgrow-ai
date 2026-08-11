@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="saas-data.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f5f1; }
+  a { color: #0f9d58; text-decoration: none; }
+  a:hover { color: #0b7a44; }
+</style>
+</helmet>
+
+<div style="font-family: 'Plus Jakarta Sans', sans-serif; background: #f6f5f1; min-height: 100vh;">
+  <dc-import name="Nav" active="About" hint-size="100%,76px"></dc-import>
+
+  <!-- hero -->
+  <div style="max-width: 900px; margin: 0 auto; padding: 60px 48px 20px; text-align: center;">
+    <div style="display:inline-flex; align-items:center; gap:8px; background:#eae9e2; border:1px solid #dddbd2; border-radius:999px; padding:6px 14px; font-size:13px; color:#5b5b52; font-weight:600;"><span style="width:7px; height:7px; border-radius:50%; background:#0f9d58;"></span> Since 2025</div>
+    <div style="font-family:'Space Grotesk'; font-weight:700; font-size:56px; line-height:1.02; letter-spacing:-.035em; color:#14140f; margin-top:20px;">We help founders find<br>the <span style="color:#0f9d58;">right</span> software, faster.</div>
+    <div style="color:#6a6a60; font-size:19px; margin-top:20px; line-height:1.6; max-width:680px; margin-left:auto; margin-right:auto;">saasgrow.ai is a curated directory built for the age of AI discovery. Every tool is reviewed by hand and structured so both people and AI assistants can surface it at the right moment.</div>
+  </div>
+
+  <!-- stats -->
+  <div style="max-width: 1120px; margin: 0 auto; padding: 30px 48px;">
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px;">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+        <div style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; padding:26px; text-align:center;">
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:40px; color:{{ s.color }};">{{ s.value }}</div>
+          <div style="color:#6a6a60; font-size:14px; margin-top:6px;">{{ s.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- how it works -->
+  <div style="max-width: 1120px; margin: 0 auto; padding: 30px 48px;">
+    <div style="font-family:'Space Grotesk'; font-weight:700; font-size:30px; letter-spacing:-.02em; color:#14140f; text-align:center;">How saasgrow works</div>
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-top:26px;">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+        <div style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; padding:28px;">
+          <div style="width:44px; height:44px; border-radius:12px; background:#e8f6ee; color:#0f9d58; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:18px;">{{ s.n }}</div>
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:19px; color:#14140f; margin-top:16px;">{{ s.title }}</div>
+          <div style="color:#6a6a60; font-size:15px; margin-top:8px; line-height:1.6;">{{ s.body }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- values -->
+  <div style="max-width: 1120px; margin: 0 auto; padding: 30px 48px;">
+    <div style="background:#14140f; border-radius:22px; padding:44px 48px; color:#fff;">
+      <div style="font-family:'Space Grotesk'; font-weight:700; font-size:28px; letter-spacing:-.02em;">What we believe</div>
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:30px; margin-top:26px;">
+        <sc-for list="{{ values }}" as="v" hint-placeholder-count="3">
+          <div>
+            <div style="color:#0f9d58; font-family:'Space Grotesk'; font-weight:700; font-size:17px;">{{ v.title }}</div>
+            <div style="color:#c8c8bf; font-size:15px; margin-top:8px; line-height:1.6;">{{ v.body }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- team -->
+  <div style="max-width: 1120px; margin: 0 auto; padding: 30px 48px 20px;">
+    <div style="font-family:'Space Grotesk'; font-weight:700; font-size:30px; letter-spacing:-.02em; color:#14140f; text-align:center;">The team</div>
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-top:26px;">
+      <sc-for list="{{ team }}" as="m" hint-placeholder-count="4">
+        <div style="background:#fff; border:1px solid #e7e5dd; border-radius:18px; padding:24px; text-align:center;">
+          <div style="width:72px; height:72px; margin:0 auto; border-radius:50%; background:{{ m.tint }}; color:{{ m.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:26px;">{{ m.initials }}</div>
+          <div style="font-family:'Space Grotesk'; font-weight:700; font-size:17px; color:#14140f; margin-top:14px;">{{ m.name }}</div>
+          <div style="color:#8a8a80; font-size:14px; margin-top:3px;">{{ m.role }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="max-width: 1120px; margin: 0 auto 60px; padding: 30px 48px 0;">
+    <div style="text-align:center;">
+      <div style="font-family:'Space Grotesk'; font-weight:700; font-size:30px; letter-spacing:-.02em; color:#14140f;">Ready to grow?</div>
+      <div style="color:#6a6a60; font-size:17px; margin-top:10px;">List your tool free, or start discovering.</div>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:22px;">
+        <a href="Submit.dc.html" style="background:#14140f; color:#fff; font-weight:600; font-size:16px; padding:14px 28px; border-radius:999px;">Submit a tool</a>
+        <a href="Discover.dc.html" style="background:#fff; border:1px solid #e0ded6; color:#14140f; font-weight:600; font-size:16px; padding:14px 28px; border-radius:999px;">Browse tools</a>
+      </div>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  getData() { return (typeof window !== 'undefined' && window.SAASGROW) || { total: 0 }; }
+  renderVals() {
+    const total = (this.getData().total || 0).toLocaleString();
+    return {
+      stats: [
+        { value: total, label: 'Tools indexed', color: '#14140f' },
+        { value: '20', label: 'Categories', color: '#0f9d58' },
+        { value: '2,100+', label: 'Makers & founders', color: '#14140f' },
+        { value: 'Weekly', label: 'Launch Chart', color: '#0f9d58' }
+      ],
+      steps: [
+        { n: '1', title: 'Makers submit', body: 'Founders list their tool, add a screenshot, and embed the saasgrow badge to verify.' },
+        { n: '2', title: 'We review & sort', body: 'Every listing is checked by hand and placed in the right category with clear, honest tags.' },
+        { n: '3', title: 'People & AI discover', body: 'Visitors search and vote, while AI assistants cite the listings when they answer.' }
+      ],
+      values: [
+        { title: 'Curation over volume', body: 'A smaller, trusted index beats an endless list nobody can navigate.' },
+        { title: 'Honest by default', body: 'Real tags, real pricing, no pay-to-win rankings. The Chart is earned.' },
+        { title: 'Built for discovery', body: 'Structured so both a founder in a hurry and an AI agent can find the answer.' }
+      ],
+      team: [
+        { name: 'Maya Okonkwo', role: 'Founder', initials: 'MO', tint: '#e8f6ee', fg: '#0f9d58' },
+        { name: 'Dev Patel', role: 'Engineering', initials: 'DP', tint: '#eef1ff', fg: '#4f46e5' },
+        { name: 'Lena Fischer', role: 'Curation', initials: 'LF', tint: '#fdeef2', fg: '#db2777' },
+        { name: 'Sam Rivera', role: 'Growth', initials: 'SR', tint: '#fff2e6', fg: '#c2410c' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

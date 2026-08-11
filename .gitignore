@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.astro/
+.next/
+.turbo/
+.wrangler/
+.vercel/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+
+# Secrets: only .env.example is committed.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local-dev artifacts produced by the zero-credential fallbacks.
+.outbox/
+apps/api/.outbox/
+apps/api/.uploads/
+apps/cms/media/
+.pgdata/
+
+.DS_Store
+Thumbs.db

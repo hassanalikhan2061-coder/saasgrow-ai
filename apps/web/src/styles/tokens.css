@@ -1,0 +1,131 @@
+/*
+ * Design tokens — transcribed from design_handoff_saasgrow_directory/README.md.
+ *
+ * The handoff prototypes use inline styles; these variables are the single source of
+ * truth in the real build. Astro scoped styles do not reach React islands, so anything
+ * an island needs must be expressed as a custom property here rather than as a scoped
+ * rule.
+ */
+
+:root {
+  /* Surfaces */
+  --canvas: #f6f5f1;
+  --surface: #ffffff;
+
+  /* Text */
+  --ink: #14140f;
+  --body: #55554f;
+  --muted: #6a6a60;
+  --faint: #8a8a80;
+  --faintest: #a0a096;
+  --disabled: #b6b6ae;
+
+  /* Borders */
+  --border-card: #e7e5dd;
+  --border-chip: #e4e2da;
+  --border-input: #e0ded6;
+  --hairline: #eceae3;
+  --hairline-soft: #f0efe9;
+
+  /* Neutral chips */
+  --chip-bg: #eae9e2;
+  --chip-bg-soft: #f0efe9;
+  --chip-bg-softest: #f2f1ec;
+
+  /* Accent */
+  --accent: #0f9d58;
+  --accent-hover: #0b7a44;
+  --accent-on-tint: #0f7a44;
+  --accent-tint: #e8f6ee;
+
+  /* Success banner */
+  --success-bg: #eef8f1;
+  --success-border: #cfe9d9;
+  --success-text: #0f7a44;
+
+  /* Dark panel */
+  --dark: #14140f;
+  --on-dark: #ffffff;
+  --on-dark-2: #c8c8bf;
+  --on-dark-3: #a8a89f;
+  --on-dark-4: #8f8f86;
+  --dark-divider: #2a2a22;
+  --dark-row-active: #1e1e18;
+  --dark-green-gradient: radial-gradient(120% 120% at 100% 0%, #1e3a2a 0%, #14140f 60%);
+
+  /* Type */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  --track-hero: -0.035em;
+  --track-title: -0.02em;
+
+  /* Radii */
+  --r-pill: 999px;
+  --r-card: 18px;
+  --r-card-lg: 22px;
+  --r-input: 12px;
+  --r-tile: 12px;
+  --r-chip: 8px;
+
+  /* Elevation */
+  --lift: 0 18px 42px -28px rgba(0, 0, 0, 0.5);
+  --shadow-search: 0 14px 34px -22px rgba(0, 0, 0, 0.4);
+  --glow-accent: 0 0 0 3px rgba(15, 157, 88, 0.08);
+
+  /* Layout */
+  --page-max: 1200px;
+  --page-max-wide: 1320px;
+  --page-max-narrow: 1080px;
+  --page-pad: 48px;
+
+  --t-fast: 0.12s ease;
+  --t-base: 0.18s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--body);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  letter-spacing: var(--track-title);
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-pad: 20px;
+  }
+}

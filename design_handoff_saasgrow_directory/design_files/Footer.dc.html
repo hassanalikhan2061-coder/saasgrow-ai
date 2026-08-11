@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="background: #14140f; color: #d8d7cf; font-family: 'Plus Jakarta Sans', sans-serif; padding: 54px 48px 30px;">
+  <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px;">
+    <div>
+      <a href="Home.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+        <div style="width: 30px; height: 30px; border-radius: 8px; background: #0f9d58; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 10px; height: 10px; border-radius: 3px; background: #fff; transform: rotate(45deg);"></div>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: #fff; letter-spacing: -.02em;">saasgrow<span style="color: #0f9d58;">.ai</span></span>
+      </a>
+      <div style="color: #8f8f86; font-size: 14px; margin-top: 14px; max-width: 280px; line-height: 1.6;">The curated index of tools that help founders ship and grow — updated hourly.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 14px; color: #fff;">Explore</div>
+      <a href="Discover.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Discover</a>
+      <a href="Categories.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Categories</a>
+      <a href="Launches.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Launches</a>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 14px; color: #fff;">For makers</div>
+      <a href="Submit.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Submit a tool</a>
+      <a href="SignIn.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Sign in</a>
+      <a href="Submit.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Get featured</a>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family:'Space Grotesk'; font-weight: 700; font-size: 14px; color: #fff;">Company</div>
+      <a href="About.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">About</a>
+      <a href="Blog.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Blog</a>
+      <a href="Contact.dc.html" style="color:#a8a89f; font-size:14px; text-decoration:none;" style-hover="{{ lh }}">Contact</a>
+    </div>
+  </div>
+  <div style="border-top: 1px solid #2a2a22; margin-top: 40px; padding-top: 22px; display: flex; justify-content: space-between; align-items: center;">
+    <span style="color: #6f6f66; font-size: 13px;">© 2026 saasgrow.ai — 400 tools indexed &amp; verified.</span>
+    <span style="color: #6f6f66; font-size: 13px;">Privacy · Terms</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:320}}">
+class Component extends DCLogic {
+  renderVals() { return { lh: { color: '#fff' } }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+.git
+.turbo
+**/.next
+**/dist
+**/.astro
+**/.wrangler
+.env
+.env.*
+!.env.example
+**/.outbox
+**/media
+design_handoff_saasgrow_directory
