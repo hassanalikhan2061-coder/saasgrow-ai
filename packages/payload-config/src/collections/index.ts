@@ -1,7 +1,19 @@
+import { Accounts } from './Accounts';
+import { Categories } from './Categories';
+import { FunnelEvents } from './FunnelEvents';
 import { Media } from './Media';
+import { SubmissionEvents } from './SubmissionEvents';
+import { Tools } from './Tools';
 import { Users } from './Users';
 
-// Phase 1 adds: accounts, categories, tools, submission_events, funnel_events.
-export const collections = [Users, Media];
+export const collections = [
+  Users,
+  Accounts,
+  Categories,
+  Tools,
+  SubmissionEvents,
+  FunnelEvents,
+  Media,
+];
 
-export { Media, Users };
+export { Accounts, Categories, FunnelEvents, Media, SubmissionEvents, Tools, Users };

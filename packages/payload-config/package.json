@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/seed/index.ts"
+    "seed": "tsx --env-file-if-exists=../../.env src/seed/index.ts",
+    "verify:migrations": "tsx --env-file-if-exists=../../.env src/migrations/verify.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.1",
@@ -20,7 +21,9 @@
     "payload": "3.87.1"
   },
   "devDependencies": {
+    "@types/pg": "8.15.6",
     "@types/react": "19.2.6",
+    "pg": "8.23.0",
     "tsx": "4.23.12",
     "typescript": "5.9.3"
   }
