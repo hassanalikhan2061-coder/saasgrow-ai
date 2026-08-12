@@ -20,6 +20,9 @@ npm-debug.log*
 apps/api/.outbox/
 apps/api/.uploads/
 apps/cms/media/
+
+# Local development Postgres: extracted binaries and its data directory.
+.postgres/
 .pgdata/
 
 .DS_Store

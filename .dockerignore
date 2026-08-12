@@ -11,4 +11,6 @@ node_modules
 !.env.example
 **/.outbox
 **/media
+.postgres
+.pgdata
 design_handoff_saasgrow_directory
