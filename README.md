@@ -57,11 +57,42 @@ curl -s http://localhost:4000/health
 
 To read a local OTP code, open the newest file in `apps/api/.outbox/`.
 
+## Verifying it works
+
+With the api running (`pnpm dev`), both suites run against a real database and require no
+credentials — the mock scorer provides deterministic verdicts and the log provider writes
+OTP codes to `apps/api/.outbox/`, which the suites read exactly as a developer would.
+
+```bash
+pnpm --filter @saasgrow/api e2e
+```
+
+Covers boundary-anchored badge matching, OTP sign-in, token separation, the prescreen
+reject path, ticket binding, quotas, the maker dashboard projection, and the badge
+success path — including asserting that `link_rel` really flips to `dofollow` in the
+database while curated imports stay `nofollow`.
+
+```bash
+pnpm --filter @saasgrow/api e2e:hardening
+```
+
+Covers slug de-duplication, explicit-slug conflicts, curated-import policy, the full
+badge warn → grace → unpublish → republish lifecycle (time simulated in SQL), the other
+two crons, and the admin console.
+
+```bash
+pnpm --filter @saasgrow/payload-config verify:migrations
+```
+
+Applies schema assertions inside `BEGIN … ROLLBACK`, proving each unique index actually
+raises on a duplicate rather than merely existing.
+
 ## Documentation
 
 - [`docs/OWNER-SETUP.md`](docs/OWNER-SETUP.md) — every environment variable: which
   service owns it, where to create it, its exact format, and how to prove it took effect.
-- `docs/DEPLOY.md` — ordered deployment runbook *(phase 5)*.
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) — ordered deployment runbook, with a verification
+  command per step and the three orderings that break the site if reversed.
 - [`design_handoff_saasgrow_directory/`](design_handoff_saasgrow_directory/) — the visual
   spec. Prototypes, not production code; tokens are transcribed into
   `apps/web/src/styles/tokens.css`.

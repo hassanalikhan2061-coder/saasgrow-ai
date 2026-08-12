@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "tsx --env-file-if-exists=../../.env src/seed/index.ts",
     "verify:migrations": "tsx --env-file-if-exists=../../.env src/scripts/verify-migrations.ts",
-    "db:status": "tsx --env-file-if-exists=../../.env src/scripts/db-status.ts"
+    "db:status": "tsx --env-file-if-exists=../../.env src/scripts/db-status.ts",
+    "create-admin": "tsx --env-file-if-exists=../../.env src/scripts/create-admin.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.1",

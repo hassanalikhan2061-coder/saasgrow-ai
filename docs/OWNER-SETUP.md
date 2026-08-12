@@ -232,13 +232,35 @@ skip this one".
 
 ---
 
-## 7. Media, DNS, and quotas *(phase 5)*
+## 7. Media storage — Cloudflare R2
 
-`R2_*` and the DNS cutover are documented in `docs/DEPLOY.md`, which is written in
-phase 5 as an ordered runbook with a verification command per step. The variable
-inventory for them is already in `.env.example`.
+All five variables go on the **cms** service. Until `R2_BUCKET` and `R2_ACCOUNT_ID` are
+both set, the storage plugin stays registered but disabled and uploads land on local disk.
 
-Remaining quota knobs, all on `api`, all safe at their defaults:
+- **Where:** Cloudflare dashboard → **R2** → **Create bucket**. Then **Manage R2 API
+  tokens** → create a token with Object Read & Write for that bucket.
+- **`R2_ACCOUNT_ID`** — your Cloudflare account id (in the R2 overview URL).
+- **`R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`** — from the API token you just created.
+  The secret is shown once.
+- **`R2_BUCKET`** — the bucket name.
+- **`R2_PUBLIC_URL`** — the bucket's public base URL: either the `r2.dev` development URL
+  or a custom domain you connect. **No trailing slash.**
+- **Done when:** you upload an image in the Payload admin and the served URL is on your
+  R2 public domain rather than the cms host.
+
+> ⚠️ The S3 plugin is **always registered** in `packages/payload-config/src/storage.ts`
+> and merely disabled by its `enabled` flag. Never make the registration itself
+> conditional: Payload builds the admin import map from the registered plugin set, and a
+> missing client component blanks the entire admin panel — login screen included.
+
+DNS cutover and the full deployment sequence are in [`DEPLOY.md`](DEPLOY.md), which has a
+verification command for every step.
+
+---
+
+## 8. Quotas
+
+All on `api`, all safe at their defaults:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -251,7 +273,52 @@ submission writes a `status: 'rejected'` row and therefore burns the day's attem
 
 ---
 
-## 8. Decisions
+## 9. Running it locally
+
+With an empty `.env` the whole stack boots and the entire submit flow can be exercised —
+no credentials required. Only a Postgres connection is genuinely needed.
+
+```bash
+pnpm install && cp .env.example .env
+```
+
+Put a `DATABASE_URL` in `.env`, apply the schema, and load the categories:
+
+```bash
+pnpm --filter @saasgrow/cms migrate && pnpm --filter @saasgrow/payload-config seed
+```
+
+Then run all three apps — web on :4321, cms on :3000, api on :4000:
+
+```bash
+pnpm dev
+```
+
+**Reading a sign-in code locally:** with no `EMAIL_API_KEY`, emails are written as HTML
+files to `apps/api/.outbox/`. Open the newest file; the six-digit code is in it. This is
+the intended workflow, not a workaround.
+
+Useful checks:
+
+| Command | What it tells you |
+|---|---|
+| `curl -s localhost:4000/health` | which fallback each adapter selected |
+| `pnpm --filter @saasgrow/payload-config db:status` | migrations, row counts, link-policy audit |
+| `pnpm --filter @saasgrow/payload-config verify:migrations` | schema assertions inside BEGIN…ROLLBACK |
+| `pnpm --filter @saasgrow/api e2e` | full submit → badge → publish flow |
+| `pnpm --filter @saasgrow/api e2e:hardening` | slug de-dup, badge lifecycle, crons, admin |
+
+> Both E2E suites need the api running, and they write rows to whichever database
+> `.env` points at. Run them against a development database only.
+
+> **A quirk worth knowing:** when these scripts are run through `pnpm --filter`, Node's
+> asynchronous pipe writes can be discarded as the process exits, so a run that did all
+> its work may print nothing. Redirect to a file (`> out.log 2>&1`) or run the script
+> directly with `tsx` if output goes missing. Exit codes are always reliable.
+
+---
+
+## 10. Decisions
 
 ### Settled
 
