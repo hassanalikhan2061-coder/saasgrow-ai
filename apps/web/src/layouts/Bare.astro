@@ -1,0 +1,112 @@
+---
+import AccountWidget from '../components/islands/AccountWidget';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+/**
+ * Minimal chrome for maker-facing surfaces.
+ *
+ * No marketing nav and no footer: someone managing a listing is working, not browsing,
+ * and the page is per-user so it is not edge-cached either.
+ */
+---
+
+<Base title={title} cacheable={false}>
+  <header class="bar">
+    <div class="page inner">
+      <a class="brand" href="/">
+        <span class="mark" aria-hidden="true"><i></i></span>
+        <span class="wordmark">saasgrow<em>.ai</em></span>
+      </a>
+      <div class="right">
+        <a class="submit" href="/submit">Submit another tool</a>
+        <AccountWidget client:load />
+      </div>
+    </div>
+  </header>
+
+  <main class="page shell">
+    <slot />
+  </main>
+</Base>
+
+<style>
+  .bar {
+    border-bottom: 1px solid var(--border-card);
+    background: var(--surface);
+  }
+
+  .inner {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+
+  .mark i {
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    display: block;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .wordmark em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .submit {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--body);
+    text-decoration: none;
+  }
+
+  .submit:hover {
+    color: var(--accent);
+  }
+
+  .shell {
+    padding-top: 40px;
+    padding-bottom: 80px;
+    max-width: var(--page-max-narrow);
+  }
+</style>

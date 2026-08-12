@@ -1,37 +1,90 @@
 ---
-import Base from '../layouts/Base.astro';
-import { API_URL, SITE_NAME } from '../lib/env';
+import ToolCard from '../components/ToolCard.astro';
+import Faq from '../components/Faq.astro';
+import Site from '../layouts/Site.astro';
+import { listCategories, listTools } from '../lib/cms';
+import { DIRECTORY_FAQ } from '../lib/faq';
 
-// Cloudflare exposes request geo on locals.runtime.cf. Islands cannot read it, so it is
-// resolved here and threaded down as a prop. Undefined in `astro dev`.
-const country = (Astro.locals as any)?.runtime?.env ? (Astro.locals as any)?.runtime?.cf?.country : undefined;
+const [categories, recent] = await Promise.all([
+  listCategories(),
+  listTools({ limit: 6, sort: '-listed_at' }),
+]);
 ---
 
-<Base title={`${SITE_NAME} — SaaS growth tools`} description="A curated directory of SaaS growth tools.">
-  <main class="page shell">
-    <p class="eyebrow"><span class="dot"></span> scaffold running</p>
+<Site
+  title="saasgrow.ai — the shortcut to the right SaaS"
+  description="A curated directory of SaaS growth tools. Every listing is screened before it goes live."
+  toolCount={recent.length > 0 ? undefined : undefined}
+  categoryCount={categories.length}
+>
+  <section class="page hero">
+    <p class="eyebrow"><span class="dot"></span> {categories.length} categories · screened before listing</p>
     <h1>The shortcut to the <em>right</em> SaaS.</h1>
     <p class="lede">
-      Phase 0 scaffold. Directory, submit flow and dashboard land in phase 4.
+      Growth tools worth your time, each one screened before it appears. No pay-to-rank,
+      no filler.
     </p>
-    <dl class="facts">
-      <div><dt>API</dt><dd>{API_URL}</dd></div>
-      <div><dt>Edge country</dt><dd>{country ?? '— (dev)'}</dd></div>
-    </dl>
-  </main>
-</Base>
+
+    <form class="search" action="/tools" method="get">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input type="search" name="q" placeholder="Search tools, categories, use cases…" aria-label="Search tools" />
+      <button type="submit">Search</button>
+    </form>
+
+    {
+      categories.length > 0 && (
+        <p class="popular">
+          <span>Popular:</span>
+          {categories.slice(0, 5).map((category) => (
+            <a href={`/categories/${category.slug}`}>{category.name}</a>
+          ))}
+        </p>
+      )
+    }
+  </section>
+
+  <section class="page">
+    <header class="section-head">
+      <h2>Recently listed</h2>
+      <a class="more" href="/tools">Browse all tools →</a>
+    </header>
+
+    {
+      recent.length > 0 ? (
+        <div class="grid">
+          {recent.map((tool) => (
+            <ToolCard tool={tool} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">No listings yet. <a href="/submit">Be the first to submit one →</a></p>
+      )
+    }
+  </section>
+
+  <section class="page">
+    <div class="band">
+      <div>
+        <h2>Built something makers should know about?</h2>
+        <p>Free listing, screened on submission, live as soon as you verify your badge.</p>
+      </div>
+      <a class="band-cta" href="/submit">Submit a tool</a>
+    </div>
+
+    <Faq items={DIRECTORY_FAQ} />
+  </section>
+</Site>
 
 <style>
-  .shell {
-    padding-top: 96px;
-    padding-bottom: 96px;
+  .hero {
+    padding: 88px 48px 72px;
   }
 
   .eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin: 0 0 24px;
+    margin: 0 0 26px;
     padding: 7px 14px;
     border: 1px solid var(--border-chip);
     border-radius: var(--r-pill);
@@ -49,11 +102,12 @@ const country = (Astro.locals as any)?.runtime?.env ? (Astro.locals as any)?.run
   }
 
   h1 {
-    font-size: clamp(40px, 7vw, 76px);
+    font-size: clamp(42px, 7vw, 76px);
     line-height: 0.98;
     letter-spacing: var(--track-hero);
     font-weight: 700;
-    max-width: 12ch;
+    max-width: 14ch;
+    margin: 0;
   }
 
   h1 em {
@@ -62,37 +116,164 @@ const country = (Astro.locals as any)?.runtime?.env ? (Astro.locals as any)?.run
   }
 
   .lede {
-    margin: 20px 0 40px;
+    margin: 22px 0 34px;
     font-size: 19px;
     color: var(--body);
-    max-width: 52ch;
+    max-width: 54ch;
   }
 
-  .facts {
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-input);
+    border-radius: var(--r-pill);
+    padding: 8px 8px 8px 18px;
+    max-width: 620px;
+    box-shadow: var(--shadow-search);
+  }
+
+  .search svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: var(--faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    flex-shrink: 0;
+  }
+
+  .search input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    background: transparent;
+    min-width: 0;
+  }
+
+  .search button {
+    background: var(--ink);
+    color: #fff;
+    border: 0;
+    border-radius: var(--r-pill);
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background var(--t-fast);
+  }
+
+  .search button:hover {
+    background: var(--accent);
+  }
+
+  .popular {
+    margin: 20px 0 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin: 0;
-  }
-
-  .facts > div {
-    padding: 14px 18px;
-    background: var(--surface);
-    border: 1px solid var(--border-card);
-    border-radius: var(--r-card);
-  }
-
-  dt {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
     color: var(--faint);
   }
 
-  dd {
-    margin: 4px 0 0;
-    font-size: 14px;
-    color: var(--ink);
+  .popular a {
+    text-decoration: none;
+    color: var(--body);
+    background: var(--surface);
+    border: 1px solid var(--border-chip);
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    transition: border-color var(--t-fast);
+  }
+
+  .popular a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-size: 30px;
+  }
+
+  .more {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .empty {
+    padding: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: var(--r-card);
+    color: var(--muted);
+  }
+
+  .empty a {
+    color: var(--accent);
+  }
+
+  .band {
+    margin-top: 80px;
+    background: var(--dark);
+    border-radius: var(--r-card-lg);
+    padding: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .band h2 {
+    color: var(--on-dark);
+    margin-bottom: 8px;
+  }
+
+  .band p {
+    margin: 0;
+    color: var(--on-dark-3);
+    font-size: 15px;
+  }
+
+  .band-cta {
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 13px 26px;
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+    transition: background var(--t-fast);
+  }
+
+  .band-cta:hover {
+    background: var(--accent-hover);
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

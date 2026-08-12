@@ -7,9 +7,11 @@ interface Props {
   description?: string;
   /** Pages that are per-user or live must opt out of the edge cache. */
   cacheable?: boolean;
+  /** Held back from search engines — the index-drip cron clears this per listing. */
+  noindex?: boolean;
 }
 
-const { title, description = '', cacheable = true } = Astro.props;
+const { title, description = '', cacheable = true, noindex = false } = Astro.props;
 
 // SSR pages are edge-cached, so anything per-user or live is fetched client-side from
 // an island instead of being rendered here.
@@ -29,6 +31,7 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

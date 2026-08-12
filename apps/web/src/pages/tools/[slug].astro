@@ -1,0 +1,438 @@
+---
+import Faq from '../../components/Faq.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import Site from '../../layouts/Site.astro';
+import { getTool, listTools, richTextToParagraphs } from '../../lib/cms';
+import { DIRECTORY_FAQ } from '../../lib/faq';
+import { breadcrumbs, outboundRel, softwareApplication } from '../../lib/seo';
+
+const { slug } = Astro.params;
+const tool = slug ? await getTool(slug) : null;
+
+if (!tool) {
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+
+const paragraphs = richTextToParagraphs(tool.description);
+const related = tool.category
+  ? (await listTools({ categorySlug: tool.category.slug, limit: 4 })).filter((t) => t.slug !== tool.slug).slice(0, 3)
+  : [];
+
+/**
+ * ⚠️ THE SCORE RULE.
+ *
+ * The score and its breakdown render for CURATED tools only. A tool someone submitted
+ * themselves never shows a number anywhere on this page — that is why the checks below
+ * are on `curated`, not on whether a score happens to exist. Every user submission has
+ * an ai_score stored; none of them may display it.
+ */
+const isCurated = tool.curated === true;
+const review = tool.ai_review ?? null;
+const pros = review?.pros ?? [];
+const consideration = review?.consideration ?? '';
+
+const initials = tool.name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
+const tileBg = tool.logo_bg || tool.category?.tint || '#e8f6ee';
+const tileFg = tool.category?.fg || '#0f9d58';
+---
+
+<Site
+  title={`${tool.name} — ${tool.tagline ?? 'SaaS growth tool'} | saasgrow.ai`}
+  description={tool.tagline ?? `${tool.name} on saasgrow.ai`}
+  active="discover"
+  noindex={tool.noindex === true}
+>
+  <JsonLd
+    data={breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools' },
+      ...(tool.category ? [{ name: tool.category.name, path: `/categories/${tool.category.slug}` }] : []),
+      { name: tool.name, path: `/tools/${tool.slug}` },
+    ])}
+  />
+  <JsonLd data={softwareApplication(tool)} />
+
+  <article class="page detail">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/tools">Discover</a>
+      {tool.category && <> · <a href={`/categories/${tool.category.slug}`}>{tool.category.name}</a></>}
+    </nav>
+
+    <header class="head">
+      <span class="tile" style={`background:${tileBg};color:${tileFg}`}>{initials}</span>
+
+      <div class="titles">
+        <h1>{tool.name}</h1>
+        <p class="tagline">{tool.tagline}</p>
+        <div class="chips">
+          {tool.pricing && <span class="chip">{tool.pricing}</span>}
+          {
+            isCurated ? (
+              <span class="chip editorial">Editorial pick</span>
+            ) : (
+              tool.badge_verified && <span class="chip listed">LISTED ✓</span>
+            )
+          }
+        </div>
+      </div>
+
+      <a class="visit" href={tool.url} target="_blank" rel={outboundRel(tool)}>
+        Visit site ↗
+      </a>
+    </header>
+
+    <div class="body">
+      <div class="prose">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+        {
+          pros.length > 0 && (
+            <>
+              <h2>What stands out</h2>
+              <ul class="pros">
+                {pros.map((pro) => (
+                  <li>{pro}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        {
+          consideration && (
+            <>
+              <h2>Worth knowing</h2>
+              {/* Exactly one consideration — never a list of drawbacks. */}
+              <p class="consideration">{consideration}</p>
+            </>
+          )
+        }
+      </div>
+
+      <aside class="side">
+        {
+          isCurated && typeof tool.ai_score === 'number' && (
+            <div class="scorecard">
+              <p class="label">Editorial score</p>
+              <p class="score">
+                {tool.ai_score}
+                <span>/100</span>
+              </p>
+              <div class="bar">
+                <span style={`width:${Math.max(0, Math.min(100, tool.ai_score))}%`}></span>
+              </div>
+              <p class="note">Scored by our editorial review of this tool.</p>
+            </div>
+          )
+        }
+
+        <div class="factbox">
+          <dl>
+            {
+              tool.category && (
+                <>
+                  <dt>Category</dt>
+                  <dd><a href={`/categories/${tool.category.slug}`}>{tool.category.name}</a></dd>
+                </>
+              )
+            }
+            <dt>Pricing</dt>
+            <dd>{tool.pricing}</dd>
+            {
+              tool.listed_at && (
+                <>
+                  <dt>Listed</dt>
+                  <dd>{new Date(tool.listed_at).toLocaleDateString('en-GB', { year: 'numeric', month: 'short' })}</dd>
+                </>
+              )
+            }
+          </dl>
+          <a class="visit-side" href={tool.url} target="_blank" rel={outboundRel(tool)}>
+            Visit {tool.name} ↗
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <h2>More in {tool.category?.name}</h2>
+          <div class="grid">
+            {related.map((item) => (
+              <ToolCard tool={item} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <Faq items={DIRECTORY_FAQ} />
+  </article>
+</Site>
+
+<style>
+  .detail {
+    padding-top: 40px;
+  }
+
+  .crumbs {
+    font-size: 13px;
+    color: var(--faint);
+    margin-bottom: 28px;
+  }
+
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .tile {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .titles {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 44px);
+    letter-spacing: var(--track-title);
+    margin: 0;
+  }
+
+  .tagline {
+    margin: 10px 0 14px;
+    font-size: 18px;
+    color: var(--body);
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: var(--r-chip);
+    background: var(--chip-bg-soft);
+    color: var(--muted);
+    text-transform: capitalize;
+  }
+
+  .chip.listed,
+  .chip.editorial {
+    background: var(--accent-tint);
+    color: var(--accent-on-tint);
+    font-family: var(--font-mono);
+  }
+
+  .visit {
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 22px;
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+    transition: background var(--t-fast);
+  }
+
+  .visit:hover {
+    background: var(--accent);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 48px;
+    padding-top: 36px;
+  }
+
+  .prose p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--body);
+    max-width: 68ch;
+  }
+
+  .prose h2 {
+    font-size: 22px;
+    margin: 34px 0 14px;
+  }
+
+  .pros {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .pros li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 15px;
+    color: var(--body);
+  }
+
+  .pros li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .consideration {
+    background: var(--chip-bg-softest);
+    border-left: 3px solid var(--border-chip);
+    padding: 14px 18px;
+    border-radius: 0 var(--r-chip) var(--r-chip) 0;
+    font-size: 15px;
+  }
+
+  .scorecard,
+  .factbox {
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: var(--r-card);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--faint);
+    margin: 0 0 8px;
+  }
+
+  .score {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1;
+  }
+
+  .score span {
+    font-size: 17px;
+    color: var(--faintest);
+  }
+
+  .bar {
+    height: 6px;
+    background: var(--chip-bg);
+    border-radius: 999px;
+    margin: 16px 0 10px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  dl {
+    margin: 0 0 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 16px;
+    font-size: 14px;
+  }
+
+  dt {
+    color: var(--faint);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+    text-transform: capitalize;
+  }
+
+  dd a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .visit-side {
+    display: block;
+    text-align: center;
+    border: 1px solid var(--border-input);
+    border-radius: var(--r-pill);
+    padding: 11px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: border-color var(--t-fast);
+  }
+
+  .visit-side:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .related {
+    margin-top: 72px;
+  }
+
+  .related h2 {
+    font-size: 26px;
+    margin-bottom: 22px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .body,
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .head {
+      flex-wrap: wrap;
+    }
+  }
+</style>

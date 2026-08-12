@@ -1,6 +1,7 @@
 import { getPayload } from 'payload';
 
 import config from '../index';
+import type { Tool } from '../payload-types';
 import { seedCategories, seedTools } from './data';
 
 /**
@@ -12,8 +13,14 @@ import { seedCategories, seedTools } from './data';
  *   pnpm seed
  */
 
-/** Minimal lexical document. Payload stores richText as a lexical editor state. */
-function richText(text: string) {
+/**
+ * Minimal lexical document.
+ *
+ * The return type is pinned to Payload's generated shape so the literal unions it
+ * requires (`format`, `direction`) are contextually typed rather than widened to
+ * `string`, which would not satisfy it.
+ */
+function richText(text: string): NonNullable<Tool['description']> {
   return {
     root: {
       type: 'root',
@@ -115,7 +122,8 @@ async function seed(): Promise<void> {
       url: tool.url,
       tagline: tool.tagline,
       description: richText(tool.description),
-      category: categoryId,
+      // Payload's generated type wants the relationship as a numeric id.
+      category: Number(categoryId),
       pricing: tool.pricing,
       logo_bg: tool.logo_bg,
       status: 'approved' as const,

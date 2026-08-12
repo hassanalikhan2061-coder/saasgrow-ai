@@ -1,0 +1,37 @@
+---
+import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Nav from '../components/Nav.astro';
+import { organizationGraph } from '../lib/seo';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'discover' | 'categories' | 'about' | null;
+  cacheable?: boolean;
+  noindex?: boolean;
+  toolCount?: number;
+  categoryCount?: number;
+}
+
+const {
+  title,
+  description = '',
+  active = null,
+  cacheable = true,
+  noindex = false,
+  toolCount,
+  categoryCount,
+} = Astro.props;
+---
+
+<Base title={title} description={description} cacheable={cacheable} noindex={noindex}>
+  <!-- Sitewide Organization + WebSite graph, emitted once per page. -->
+  <JsonLd data={organizationGraph()} />
+  <Nav active={active} />
+  <main>
+    <slot />
+  </main>
+  <Footer toolCount={toolCount} categoryCount={categoryCount} />
+</Base>

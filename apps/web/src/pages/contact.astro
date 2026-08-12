@@ -1,0 +1,123 @@
+---
+import Site from '../layouts/Site.astro';
+
+const channels = [
+  {
+    title: 'General enquiries',
+    body: 'Questions about a listing, a correction, or anything else.',
+    action: 'hello@saasgrow.ai',
+    href: 'mailto:hello@saasgrow.ai',
+  },
+  {
+    title: 'Submit a tool',
+    body: 'Listing your own product takes a couple of minutes and is free.',
+    action: 'Start a submission →',
+    href: '/submit',
+  },
+  {
+    title: 'Advertise',
+    body: 'Sponsored placements are always labelled as such and carry a sponsored link.',
+    action: 'ads@saasgrow.ai',
+    href: 'mailto:ads@saasgrow.ai',
+  },
+];
+---
+
+<Site title="Contact — saasgrow.ai" description="Get in touch with the saasgrow.ai team.">
+  <section class="page head">
+    <h1>Get in touch</h1>
+    <p>We read everything. Expect a reply within a couple of working days.</p>
+  </section>
+
+  <section class="page">
+    <div class="grid">
+      {
+        channels.map((channel) => (
+          <a class="card" href={channel.href}>
+            <h2>{channel.title}</h2>
+            <p>{channel.body}</p>
+            <span class="action">{channel.action}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="note">
+      Removing a listing: email us from an address on the tool's domain and we will take
+      it down, no questions asked.
+    </p>
+  </section>
+</Site>
+
+<style>
+  .head {
+    padding-top: 56px;
+    padding-bottom: 34px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(34px, 5vw, 46px);
+    letter-spacing: var(--track-title);
+  }
+
+  .head p {
+    margin: 12px 0 0;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: var(--r-card);
+    padding: 26px;
+    text-decoration: none;
+    transition:
+      transform var(--t-base),
+      box-shadow var(--t-base);
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--lift);
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+
+  .card p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .action {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .note {
+    margin: 34px auto 0;
+    max-width: 60ch;
+    text-align: center;
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import AdminConsole from '../components/islands/AdminConsole';
+import Bare from '../layouts/Bare.astro';
+---
+
+<Bare title="Admin — saasgrow.ai">
+  <h1>Admin</h1>
+  <AdminConsole client:load />
+</Bare>
+
+<style>
+  h1 {
+    font-size: 30px;
+    letter-spacing: var(--track-title);
+    margin-bottom: 24px;
+  }
+</style>

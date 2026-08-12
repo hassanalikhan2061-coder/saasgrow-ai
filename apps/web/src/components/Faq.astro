@@ -1,0 +1,94 @@
+---
+import type { FaqItem } from '../lib/faq';
+import { faqJsonLd } from '../lib/faq';
+import JsonLd from './JsonLd.astro';
+
+interface Props {
+  items: FaqItem[];
+  title?: string;
+}
+
+const { items, title = 'Common questions' } = Astro.props;
+
+/**
+ * The visible accordion and the FAQPage structured data are both produced from `items`
+ * in this one component. That is the parity invariant: there is no second copy of these
+ * questions to drift out of sync with what the page shows.
+ */
+---
+
+<section class="faq">
+  <h2>{title}</h2>
+  <div class="items">
+    {
+      items.map((item) => (
+        <details>
+          <summary>{item.question}</summary>
+          <p>{item.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<JsonLd data={faqJsonLd(items)} />
+
+<style>
+  .faq {
+    margin: 72px 0;
+  }
+
+  h2 {
+    font-size: 30px;
+    margin-bottom: 24px;
+  }
+
+  .items {
+    border-top: 1px solid var(--hairline);
+  }
+
+  details {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  summary {
+    cursor: pointer;
+    padding: 20px 0;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    transition: color var(--t-fast);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    color: var(--faint);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  details[open] summary::after {
+    content: '\2212';
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
+
+  details p {
+    margin: 0 0 22px;
+    max-width: 68ch;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+</style>

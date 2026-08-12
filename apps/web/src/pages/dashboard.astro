@@ -1,0 +1,18 @@
+---
+import Dashboard from '../components/islands/Dashboard';
+import Bare from '../layouts/Bare.astro';
+---
+
+<Bare title="Your listings — saasgrow.ai">
+  <h1>Your listings</h1>
+  {/* Per-user and live, so it is fetched client-side rather than rendered at the edge. */}
+  <Dashboard client:load />
+</Bare>
+
+<style>
+  h1 {
+    font-size: 30px;
+    letter-spacing: var(--track-title);
+    margin-bottom: 24px;
+  }
+</style>
