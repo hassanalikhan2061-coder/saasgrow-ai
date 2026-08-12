@@ -1,25 +1,28 @@
 import cors from 'cors';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 
+import { cronRouter, registerCrons } from './crons/index';
 import { env, missingProductionConfig } from './env';
+import { adminRouter } from './routes/admin';
+import { authRouter } from './routes/auth';
+import { badgeRouter } from './routes/badge';
+import { dashboardRouter } from './routes/dashboard';
+import { funnelRouter } from './routes/funnel';
+import { submitRouter } from './routes/submit';
 
 const app = express();
 
+// Railway and Cloudflare both sit in front of this service.
+app.set('trust proxy', true);
+
 app.use(express.json({ limit: '1mb' }));
-app.use(
-  cors({
-    origin: env.webOrigin,
-    credentials: false,
-  }),
-);
+app.use(cors({ origin: env.webOrigin, credentials: false }));
 
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'saasgrow-api',
     env: env.nodeEnv,
-    // Which fallback each adapter picked. Useful as the first check after the owner
-    // sets a real credential: the provider name here should flip.
     providers: {
       scorer: env.scorerProvider,
       email: env.emailProvider,
@@ -27,6 +30,24 @@ app.get('/health', (_req, res) => {
     },
     database: env.databaseUrl ? 'configured' : 'not configured',
   });
+});
+
+app.use('/auth', authRouter);
+app.use('/submit', submitRouter);
+app.use('/badge', badgeRouter);
+app.use('/me', dashboardRouter);
+app.use('/funnel', funnelRouter);
+app.use('/admin', adminRouter);
+app.use('/internal/cron', cronRouter);
+
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('[api] unhandled:', error);
+  // Never leak an internal message to a caller.
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
 const server = app.listen(env.port, () => {
@@ -43,6 +64,8 @@ const server = app.listen(env.port, () => {
         'required in production. See docs/OWNER-SETUP.md.',
     );
   }
+
+  registerCrons();
 });
 
 const shutdown = (signal: string) => {
