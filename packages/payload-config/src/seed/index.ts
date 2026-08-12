@@ -169,9 +169,23 @@ async function seed(): Promise<void> {
   console.log('[seed] done');
 }
 
+/**
+ * Set exitCode rather than calling process.exit(). Node's writes to a pipe are async,
+ * and process.exit() discards whatever is still buffered — which makes a run that did
+ * all its work look like a silent no-op when stdout is piped. Letting the process end
+ * naturally flushes first.
+ *
+ * Payload holds an open pool, so exit explicitly once that is torn down.
+ */
 seed()
-  .then(() => process.exit(0))
+  .then(async () => {
+    process.exitCode = 0;
+  })
   .catch((error: unknown) => {
     console.error('[seed] failed:', error);
-    process.exit(1);
+    process.exitCode = 1;
+  })
+  .finally(() => {
+    // Flush stdout before letting the open DB pool keep the loop alive indefinitely.
+    process.stdout.write('', () => process.exit(process.exitCode ?? 0));
   });

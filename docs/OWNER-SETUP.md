@@ -82,6 +82,40 @@ into more than one service.
 > deploy. The config in `packages/payload-config/src/db.ts` refuses to push unless the
 > database host is `localhost`, but do not rely on that as your only guard.
 
+### ⚠️ The current database holds development data — reset it before launch
+
+Development so far has run against the Postgres in the Railway project **`saasgrow`**,
+reached from outside Railway through a TCP proxy. Two consequences you must action
+before the site goes live:
+
+1. **It contains six fictional tools.** The seed writes sample listings — VertexFlow,
+   BeaconPilot, Northgate Analytics, Quill & Cadence, Trellis Audit, Halyard — none of
+   which exist. They are `curated: true` and `status: 'approved'`, so they would appear
+   as real listings. The seed normally refuses any non-local database; it was run here
+   with an explicit `SEED_ALLOW_REMOTE=1` override. Before launch either wipe and
+   re-migrate this database, or point production at a separate one.
+2. **The TCP proxy exposes Postgres publicly.** It is password-protected and is the only
+   way to reach the database from a developer machine, but once the `api` and `cms`
+   services run inside Railway they use the private network and no longer need it. Delete
+   the proxy at that point:
+   ```bash
+   railway tcp-proxy list --service Postgres
+   railway tcp-proxy delete <proxy-id> --yes
+   ```
+
+The `saasgrow` project is entirely separate from `faithful-ambition`, which was left
+untouched.
+
+**Useful commands** (all read the root `.env`, none print the connection string):
+
+```bash
+pnpm --filter @saasgrow/payload-config db:status
+```
+
+```bash
+pnpm --filter @saasgrow/payload-config verify:migrations
+```
+
 ---
 
 ## 3. Web build — Cloudflare Pages

@@ -1,6 +1,11 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { postgresAdapter } from '@payloadcms/db-postgres';
 
 import { migrations } from './migrations/index';
+
+const migrationDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'migrations');
 
 /**
  * Dev-mode schema push is allowed ONLY against a database on this machine.
@@ -40,6 +45,7 @@ export function buildDatabaseAdapter() {
   return postgresAdapter({
     pool: { connectionString },
     push,
+    migrationDir,
     prodMigrations: migrations,
   });
 }
