@@ -1,22 +1,23 @@
-/**
- * Email transport contract.
- *
- * Implementations land in phase 2 (resend.ts + log.ts). The log provider writes each
- * rendered message as HTML into an outbox directory — that is the local OTP path.
- *
- * Note what is absent: there is no score field anywhere in this type, and there must
- * never be one. No email may carry a per-tool score in its subject, body, or
- * pre-filled share text.
- */
+import { resolveEmailProvider } from '../env';
+import { createLogEmailProvider } from './log';
+import { createResendEmailProvider } from './resend';
+import type { EmailProvider } from './types';
 
-export type OutboundEmail = {
-  to: string;
-  subject: string;
-  html: string;
-  text: string;
-};
+export * from './types';
+export { createLogEmailProvider } from './log';
+export { createResendEmailProvider } from './resend';
 
-export type EmailProvider = {
-  readonly name: 'resend' | 'log';
-  send(message: OutboundEmail): Promise<{ id: string }>;
-};
+export const DEFAULT_OUTBOX_DIR = '.outbox';
+
+export function createEmailProvider(
+  env: NodeJS.ProcessEnv = process.env,
+  outboxDir: string = DEFAULT_OUTBOX_DIR,
+): EmailProvider {
+  if (resolveEmailProvider(env) === 'resend') {
+    return createResendEmailProvider(
+      env.EMAIL_API_KEY as string,
+      env.EMAIL_FROM || 'saasgrow.ai <hello@saasgrow.ai>',
+    );
+  }
+  return createLogEmailProvider(outboxDir);
+}
