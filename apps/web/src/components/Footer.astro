@@ -14,6 +14,44 @@ const tally =
     ? `${toolCount} tools across ${categoryCount} categories.`
     : 'A curated directory of SaaS growth tools.';
 
+/**
+ * Reciprocal directory badges.
+ *
+ * Rendered server-side so they are present in the HTML source rather than injected after
+ * load — the same standard we hold our own makers to, and what determines whether a
+ * badge is visible to plain-HTML crawlers at all.
+ *
+ * These stay dofollow deliberately. Our nofollow/sponsored policy governs outbound links
+ * to *listed tools*, where a dofollow link is earned by verifying a badge; a reciprocal
+ * membership is neither a listing nor an ad placement.
+ *
+ * `width`/`height` are the image's INTRINSIC dimensions so the aspect ratio is correct
+ * and the dark footer does not shift while a remote image loads; `displayWidth` is the
+ * rendered size.
+ */
+const badges = [
+  {
+    title: 'OpenHunts Club',
+    href: 'https://openhunts.com',
+    src: 'https://cdn.openhunts.com/badges/club.webp',
+    alt: 'OpenHunts Club Member',
+    width: 486,
+    height: 105,
+    displayWidth: 195,
+  },
+  {
+    title: 'Featured on EarlyHunt',
+    href: 'https://earlyhunt.com/project/saasgrow-ai',
+    // The DARK variant: this footer is #14140f, and the light variant is a white plate
+    // that would glare against it. Swap `-dark` for `-light` to reverse.
+    src: 'https://earlyhunt.com/badges/earlyhunt-badge-dark.svg',
+    alt: 'Featured on EarlyHunt',
+    width: 190,
+    height: 58,
+    displayWidth: 190,
+  },
+];
+
 const columns = [
   {
     title: 'Explore',
@@ -46,28 +84,23 @@ const columns = [
       <span class="wordmark">saasgrow<em>.ai</em></span>
       <p>{tally}</p>
 
-      {/*
-        Reciprocal directory badge.
-
-        Rendered server-side and present in the HTML source, which is the same standard
-        we hold makers to — a badge injected by JavaScript after load is invisible to
-        plain-HTML crawlers, so it would not verify.
-
-        Left dofollow deliberately: this is a reciprocal listing, not an ad. Explicit
-        width/height reserve the box so the dark footer does not shift as the image
-        loads, and rel="noopener" closes the reverse-tabnabbing hole that target="_blank"
-        otherwise opens.
-      */}
-      <a class="badge" href="https://openhunts.com" target="_blank" rel="noopener" title="OpenHunts Club">
-        <img
-          src="https://cdn.openhunts.com/badges/club.webp"
-          alt="OpenHunts Club Member"
-          width="486"
-          height="105"
-          loading="lazy"
-          decoding="async"
-        />
-      </a>
+      <div class="badges">
+        {
+          badges.map((badge) => (
+            <a class="badge" href={badge.href} target="_blank" rel="noopener" title={badge.title}>
+              <img
+                src={badge.src}
+                alt={badge.alt}
+                width={badge.width}
+                height={badge.height}
+                style={`width:${badge.displayWidth}px`}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          ))
+        }
+      </div>
     </div>
 
     {
@@ -128,9 +161,16 @@ const columns = [
     max-width: 34ch;
   }
 
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+  }
+
   .badge {
     display: inline-block;
-    margin-top: 22px;
     line-height: 0;
     opacity: 0.92;
     transition: opacity var(--t-fast);
@@ -140,8 +180,8 @@ const columns = [
     opacity: 1;
   }
 
+  /* Width comes from each badge's displayWidth; height follows the aspect ratio. */
   .badge img {
-    width: 195px;
     height: auto;
   }
 
