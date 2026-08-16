@@ -71,6 +71,7 @@ export interface Config {
     accounts: Account;
     categories: Category;
     tools: Tool;
+    posts: Post;
     submission_events: SubmissionEvent;
     funnel_events: FunnelEvent;
     media: Media;
@@ -85,6 +86,7 @@ export interface Config {
     accounts: AccountsSelect<false> | AccountsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tools: ToolsSelect<false> | ToolsSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
     submission_events: SubmissionEventsSelect<false> | SubmissionEventsSelect<true>;
     funnel_events: FunnelEventsSelect<false> | FunnelEventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -327,6 +329,58 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  /**
+   * Left blank, generated from the title and de-duplicated. Typed explicitly, a collision is an error rather than a silent rename.
+   */
+  slug?: string | null;
+  /**
+   * Shown on cards and used as the meta description.
+   */
+  excerpt?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  cover?: (number | null) | Media;
+  /**
+   * Free-text topic chip, e.g. “Growth” or “SEO”.
+   */
+  topic?: string | null;
+  author?: string | null;
+  /**
+   * Estimated reading time in minutes.
+   */
+  read_minutes?: number | null;
+  status: 'draft' | 'published';
+  /**
+   * Drives ordering. Set this when you publish.
+   */
+  published_at?: string | null;
+  /**
+   * Keep this post out of search engines.
+   */
+  noindex?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submission_events".
  */
 export interface SubmissionEvent {
@@ -418,6 +472,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tools';
         value: number | Tool;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'submission_events';
@@ -566,6 +624,25 @@ export interface ToolsSelect<T extends boolean = true> {
   url_failing_streak?: T;
   noindex?: T;
   search_volume?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  excerpt?: T;
+  body?: T;
+  cover?: T;
+  topic?: T;
+  author?: T;
+  read_minutes?: T;
+  status?: T;
+  published_at?: T;
+  noindex?: T;
   updatedAt?: T;
   createdAt?: T;
 }

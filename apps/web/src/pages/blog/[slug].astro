@@ -1,0 +1,181 @@
+---
+import JsonLd from '../../components/JsonLd.astro';
+import PostCard from '../../components/PostCard.astro';
+import Site from '../../layouts/Site.astro';
+import { getPost, listPosts, richTextToParagraphs } from '../../lib/cms';
+import { SITE_URL } from '../../lib/env';
+import { breadcrumbs } from '../../lib/seo';
+
+const { slug } = Astro.params;
+const post = slug ? await getPost(slug) : null;
+
+if (!post) {
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+
+const paragraphs = richTextToParagraphs(post.body);
+const more = (await listPosts(4)).filter((p) => p.slug !== post.slug).slice(0, 3);
+
+const date = post.published_at
+  ? new Date(post.published_at).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : null;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  ...(post.excerpt ? { description: post.excerpt } : {}),
+  ...(post.published_at ? { datePublished: post.published_at } : {}),
+  ...(post.author ? { author: { '@type': 'Person', name: post.author } } : {}),
+  mainEntityOfPage: new URL(`/blog/${post.slug}`, SITE_URL).toString(),
+  publisher: { '@id': `${SITE_URL}/#organization` },
+};
+---
+
+<Site
+  title={`${post.title} — saasgrow.ai`}
+  description={post.excerpt ?? post.title}
+  noindex={post.noindex === true}
+>
+  <JsonLd
+    data={breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Blog', path: '/blog' },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ])}
+  />
+  <JsonLd data={articleJsonLd} />
+
+  <article class="page post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a></nav>
+
+    <header>
+      {post.topic && <span class="topic">{post.topic}</span>}
+      <h1>{post.title}</h1>
+      <p class="meta">
+        {post.author && <span>{post.author}</span>}
+        {date && <span>{date}</span>}
+        {post.read_minutes && <span>{post.read_minutes} min read</span>}
+      </p>
+    </header>
+
+    {post.cover?.url && <img class="cover" src={post.cover.url} alt={post.cover.alt ?? ''} />}
+
+    <div class="prose">
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="page more">
+        <h2>More reading</h2>
+        <div class="grid">
+          {more.map((item) => (
+            <PostCard post={item} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Site>
+
+<style>
+  .post {
+    padding-top: 40px;
+    max-width: var(--page-max-narrow);
+  }
+
+  .crumbs {
+    font-size: 13px;
+    margin-bottom: 26px;
+  }
+
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .topic {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-on-tint);
+    background: var(--accent-tint);
+    padding: 5px 10px;
+    border-radius: var(--r-chip);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 46px);
+    letter-spacing: var(--track-title);
+    max-width: 22ch;
+    margin: 0;
+  }
+
+  .meta {
+    margin: 18px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  .meta span + span::before {
+    content: '·';
+    margin-right: 10px;
+    color: var(--disabled);
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    border-radius: var(--r-card);
+    margin: 36px 0;
+    border: 1px solid var(--border-card);
+  }
+
+  .prose {
+    margin-top: 36px;
+  }
+
+  .prose p {
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--body);
+    max-width: 68ch;
+  }
+
+  .more {
+    margin-top: 80px;
+  }
+
+  .more h2 {
+    font-size: 26px;
+    margin-bottom: 22px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

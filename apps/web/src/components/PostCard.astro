@@ -1,0 +1,131 @@
+---
+import type { Post } from '../lib/cms';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+const date = post.published_at
+  ? new Date(post.published_at).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+  : null;
+---
+
+<article class="card">
+  <a href={`/blog/${post.slug}`}>
+    {
+      post.cover?.url ? (
+        <img class="cover" src={post.cover.url} alt={post.cover.alt ?? ''} loading="lazy" decoding="async" />
+      ) : (
+        /* No cover uploaded — a tinted placeholder keeps the grid even. */
+        <span class="cover placeholder" aria-hidden="true" />
+      )
+    }
+
+    <div class="body">
+      {post.topic && <span class="topic">{post.topic}</span>}
+      <h3>{post.title}</h3>
+      {post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+
+      <p class="meta">
+        {post.author && <span>{post.author}</span>}
+        {date && <span>{date}</span>}
+        {post.read_minutes && <span>{post.read_minutes} min read</span>}
+      </p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: var(--r-card);
+    overflow: hidden;
+    transition:
+      transform var(--t-base),
+      box-shadow var(--t-base);
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--lift);
+  }
+
+  a {
+    text-decoration: none;
+    display: block;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--chip-bg-soft);
+  }
+
+  .placeholder {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--chip-bg-soft),
+      var(--chip-bg-soft) 10px,
+      var(--chip-bg-softest) 10px,
+      var(--chip-bg-softest) 20px
+    );
+  }
+
+  .body {
+    padding: 20px;
+  }
+
+  .topic {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-on-tint);
+    background: var(--accent-tint);
+    padding: 4px 9px;
+    border-radius: var(--r-chip);
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .excerpt {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .meta span + span::before {
+    content: '·';
+    margin-right: 10px;
+    color: var(--disabled);
+  }
+</style>
