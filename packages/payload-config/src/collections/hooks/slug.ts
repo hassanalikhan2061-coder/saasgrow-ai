@@ -1,4 +1,4 @@
-import type { BasePayload, CollectionBeforeValidateHook } from 'payload';
+import type { BasePayload, CollectionBeforeValidateHook, CollectionSlug } from 'payload';
 
 export function slugify(value: string): string {
   return value
@@ -13,11 +13,12 @@ export function slugify(value: string): string {
  * Finds the first unused slug in the `base`, `base-2`, `base-3` … sequence.
  *
  * This is a convenience, not a correctness guarantee: two concurrent creates can both
- * read the same gap and pick the same candidate. The unique index on tools.slug is what
+ * read the same gap and pick the same candidate. The unique index on the column is what
  * actually prevents a duplicate; this loop only keeps the common case from hitting it.
  */
 async function findFreeSlug(
   payload: BasePayload,
+  collection: CollectionSlug,
   base: string,
   selfId: string | number | undefined,
 ): Promise<string> {
@@ -25,7 +26,7 @@ async function findFreeSlug(
     const candidate = suffix === 1 ? base : `${base}-${suffix}`;
 
     const existing = await payload.find({
-      collection: 'tools',
+      collection,
       where: { slug: { equals: candidate } },
       limit: 1,
       depth: 0,
@@ -42,37 +43,41 @@ async function findFreeSlug(
 /**
  * Slug policy, which differs by who supplied the slug:
  *
- *   - auto-generated (from the tool name) → DE-DUPLICATE silently: `acme` → `acme-2`
- *   - explicitly typed by an editor        → normalise only, and let a conflict ERROR
+ *   - auto-generated (from the source field) → DE-DUPLICATE silently: `acme` → `acme-2`
+ *   - explicitly typed by an editor          → normalise only, and let a conflict ERROR
  *
  * Silently rewriting a slug an editor typed would move a page they were deliberately
  * targeting, so a collision there has to surface rather than resolve itself.
  */
-export const ensureToolSlug: CollectionBeforeValidateHook = async ({
-  data,
-  operation,
-  originalDoc,
-  req,
-}) => {
-  if (!data) return data;
+function makeSlugHook(
+  collection: CollectionSlug,
+  sourceField: string,
+): CollectionBeforeValidateHook {
+  return async ({ data, operation, originalDoc, req }) => {
+    if (!data) return data;
 
-  const supplied = typeof data.slug === 'string' ? data.slug.trim() : '';
+    const supplied = typeof data.slug === 'string' ? data.slug.trim() : '';
 
-  if (supplied) {
-    const normalised = slugify(supplied);
-    // Unchanged from what is already stored: nothing to check.
-    if (originalDoc?.slug === normalised) return data;
-    data.slug = normalised;
+    if (supplied) {
+      const normalised = slugify(supplied);
+      // Unchanged from what is already stored: nothing to check.
+      if (originalDoc?.slug === normalised) return data;
+      data.slug = normalised;
+      return data;
+    }
+
+    // An existing document keeps its slug; regenerating it on every rename would break
+    // links and lose whatever ranking the page had.
+    if (operation === 'update' && originalDoc?.slug) return data;
+
+    const source = data[sourceField];
+    const base = slugify(typeof source === 'string' ? source : '');
+    if (!base) return data;
+
+    data.slug = await findFreeSlug(req.payload, collection, base, originalDoc?.id);
     return data;
-  }
+  };
+}
 
-  // An existing document keeps its slug; regenerating it on every rename would break
-  // links and lose whatever ranking the page had.
-  if (operation === 'update' && originalDoc?.slug) return data;
-
-  const base = slugify(typeof data.name === 'string' ? data.name : '');
-  if (!base) return data;
-
-  data.slug = await findFreeSlug(req.payload, base, originalDoc?.id);
-  return data;
-};
+export const ensureToolSlug = makeSlugHook('tools', 'name');
+export const ensurePostSlug = makeSlugHook('posts', 'title');

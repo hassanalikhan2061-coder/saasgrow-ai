@@ -111,6 +111,45 @@ export async function getTool(slug: string): Promise<Tool | null> {
   return result?.docs[0] ?? null;
 }
 
+export type Post = {
+  id: string | number;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  body?: unknown;
+  cover?: Media | null;
+  topic?: string | null;
+  author?: string | null;
+  read_minutes?: number | null;
+  published_at?: string | null;
+  noindex?: boolean | null;
+};
+
+/**
+ * Published posts, newest first.
+ *
+ * The `status` filter is redundant with Payload's access control, which already hides
+ * drafts from anonymous readers — kept anyway so the intent is visible at the call site.
+ */
+export async function listPosts(limit = 3): Promise<Post[]> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    depth: '1',
+    sort: '-published_at',
+  });
+  params.set('where[status][equals]', 'published');
+
+  const result = await fetchCms<ListResponse<Post>>(`/api/posts?${params.toString()}`);
+  return result?.docs ?? [];
+}
+
+export async function getPost(slug: string): Promise<Post | null> {
+  const result = await fetchCms<ListResponse<Post>>(
+    `/api/posts?where[slug][equals]=${encodeURIComponent(slug)}&where[status][equals]=published&limit=1&depth=1`,
+  );
+  return result?.docs[0] ?? null;
+}
+
 export async function countToolsByCategory(): Promise<Map<string, number>> {
   const tools = await listTools({ limit: 500 });
   const counts = new Map<string, number>();

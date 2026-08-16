@@ -1,13 +1,17 @@
 ---
 import ToolCard from '../components/ToolCard.astro';
+import PostCard from '../components/PostCard.astro';
 import Faq from '../components/Faq.astro';
 import Site from '../layouts/Site.astro';
-import { listCategories, listTools } from '../lib/cms';
+import { listCategories, listPosts, listTools } from '../lib/cms';
 import { DIRECTORY_FAQ } from '../lib/faq';
 
-const [categories, recent] = await Promise.all([
+const [categories, recent, posts] = await Promise.all([
   listCategories(),
   listTools({ limit: 6, sort: '-listed_at' }),
+  // Three latest published posts. The section below renders only when there are some,
+  // so an empty blog never shows an empty heading on the homepage.
+  listPosts(3),
 ]);
 ---
 
@@ -61,6 +65,24 @@ const [categories, recent] = await Promise.all([
       )
     }
   </section>
+
+  {
+    posts.length > 0 && (
+      <section class="page">
+        <header class="section-head">
+          <h2>From the blog</h2>
+          <a class="more" href="/blog">
+            All posts →
+          </a>
+        </header>
+        <div class="grid">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <section class="page">
     <div class="band">

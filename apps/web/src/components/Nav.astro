@@ -2,7 +2,7 @@
 import AccountWidget from './islands/AccountWidget';
 
 interface Props {
-  active?: 'discover' | 'categories' | 'about' | null;
+  active?: 'discover' | 'categories' | 'blog' | 'about' | null;
 }
 
 const { active = null } = Astro.props;
@@ -10,6 +10,7 @@ const { active = null } = Astro.props;
 const links = [
   { key: 'discover', label: 'Discover', href: '/tools' },
   { key: 'categories', label: 'Categories', href: '/categories' },
+  { key: 'blog', label: 'Blog', href: '/blog' },
   { key: 'about', label: 'About', href: '/about' },
 ] as const;
 ---
