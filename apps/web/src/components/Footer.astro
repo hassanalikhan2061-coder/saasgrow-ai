@@ -17,39 +17,61 @@ const tally =
 /**
  * Reciprocal directory badges.
  *
- * Rendered server-side so they are present in the HTML source rather than injected after
- * load — the same standard we hold our own makers to, and what determines whether a
- * badge is visible to plain-HTML crawlers at all.
+ * Rendered server-side so they sit in the HTML source rather than being injected after
+ * load — the same standard we hold our own makers to, and what decides whether a badge
+ * is visible to plain-HTML crawlers at all.
  *
  * These stay dofollow deliberately. Our nofollow/sponsored policy governs outbound links
  * to *listed tools*, where a dofollow link is earned by verifying a badge; a reciprocal
- * membership is neither a listing nor an ad placement.
+ * directory membership is neither a listing nor an ad placement.
  *
- * `width`/`height` are the image's INTRINSIC dimensions so the aspect ratio is correct
- * and the dark footer does not shift while a remote image loads; `displayWidth` is the
- * rendered size.
+ * `w`/`h` are each image's INTRINSIC dimensions, supplied only as an aspect-ratio hint so
+ * the footer does not reflow while remote images load — every badge is rendered at a
+ * uniform height in CSS, which is what keeps a wall of thirty logos from looking ragged.
+ * Omitted where the source did not state them.
+ *
+ * Every entry is normalised: target="_blank" always paired with rel="noopener" (which
+ * several of the supplied snippets lacked, leaving the reverse-tabnabbing hole open),
+ * real alt text on all of them, and lazy loading throughout.
  */
-const badges = [
-  {
-    title: 'OpenHunts Club',
-    href: 'https://openhunts.com',
-    src: 'https://cdn.openhunts.com/badges/club.webp',
-    alt: 'OpenHunts Club Member',
-    width: 486,
-    height: 105,
-    displayWidth: 195,
-  },
-  {
-    title: 'Featured on EarlyHunt',
-    href: 'https://earlyhunt.com/project/saasgrow-ai',
-    // The DARK variant: this footer is #14140f, and the light variant is a white plate
-    // that would glare against it. Swap `-dark` for `-light` to reverse.
-    src: 'https://earlyhunt.com/badges/earlyhunt-badge-dark.svg',
-    alt: 'Featured on EarlyHunt',
-    width: 190,
-    height: 58,
-    displayWidth: 190,
-  },
+type Badge = { title: string; href: string; src: string; alt: string; w?: number; h?: number };
+
+const badges: Badge[] = [
+  { title: 'OpenHunts Club', href: 'https://openhunts.com', src: 'https://cdn.openhunts.com/badges/club.webp', alt: 'OpenHunts Club Member', w: 486, h: 105 },
+  // Dark variant chosen deliberately: this footer is #14140f and the light variant is a
+  // white plate that would glare against it.
+  { title: 'Featured on EarlyHunt', href: 'https://earlyhunt.com/project/saasgrow-ai', src: 'https://earlyhunt.com/badges/earlyhunt-badge-dark.svg', alt: 'Featured on EarlyHunt', w: 190, h: 58 },
+  { title: 'Featured on Smol Launch', href: 'https://smollaunch.com', src: 'https://smollaunch.com/badges/featured.svg', alt: 'saasgrow.ai — Featured on Smol Launch', w: 250, h: 60 },
+  { title: 'Aidirs', href: 'https://aidirs.best/item/saa-s-grow', src: 'https://aidirs.best/light.svg', alt: 'saasgrow.ai on Aidirs — AI tools directory', w: 200, h: 56 },
+  { title: 'Wired Business', href: 'https://wired.business', src: 'https://wired.business/badge0-white.svg', alt: 'Featured on Wired Business', w: 200, h: 54 },
+  { title: 'Verified Tools', href: 'https://www.verifiedtools.info/tools/saasgrow-ai', src: 'https://www.verifiedtools.info/badge.svg', alt: 'saasgrow.ai on Verified Tools — AI & SaaS tools directory', w: 200, h: 54 },
+  { title: 'AIBoom.Tools', href: 'https://aiboom.tools', src: 'https://aiboom.tools/badge/badge_light.svg', alt: 'Featured on AIBoom.Tools', w: 140, h: 36 },
+  { title: 'Findly.tools', href: 'https://findly.tools/saasgrow-ai?utm_source=saasgrow-ai', src: 'https://findly.tools/badges/findly-tools-badge-light.svg', alt: 'Featured on Findly.tools', w: 175, h: 55 },
+  { title: 'Twelve Tools', href: 'https://twelve.tools', src: 'https://twelve.tools/badge0-white.svg', alt: 'Featured on Twelve Tools', w: 148, h: 40 },
+  { title: 'Mydentify', href: 'https://mydentify.com/', src: 'https://mydentify.com/badges/listed-on-mydentify.svg', alt: 'Listed on Mydentify', w: 176, h: 32 },
+  { title: 'Startup Fame', href: 'https://startupfa.me/s/saasgrowai?utm_source=saasgrow.ai', src: 'https://startupfa.me/badges/featured/default.webp', alt: 'saasgrow.ai — Featured on Startup Fame', w: 171, h: 54 },
+  { title: 'NewTool.site', href: 'https://newtool.site/item/saasgrowai', src: 'https://newtool.site/badges/newtool-light.svg', alt: 'Featured on NewTool.site', h: 54 },
+  { title: 'First Look', href: 'https://firstlook.tools', src: 'https://firstlook.tools/badge/badge_light.svg', alt: 'Featured on First Look', w: 200, h: 54 },
+  { title: 'Verified DR', href: 'https://verifieddr.com/website/saasgrow-ai', src: 'https://verifieddr.com/badge/saasgrow-ai.svg?metric=truedr', alt: 'Verified DR — verified domain rating for saasgrow.ai', w: 220, h: 68 },
+  { title: 'Shipybara', href: 'https://shipybara.com/projects/saasgrow-ai', src: 'https://shipybara.com/images/badges/shipybara-badge-light.svg', alt: 'Featured on Shipybara', w: 150, h: 54 },
+  { title: 'Roozna', href: 'https://roozna.com/project/saasgrow-ai', src: 'https://roozna.com/api/badge/saasgrow-ai', alt: 'Featured on Roozna', w: 200, h: 50 },
+  { title: 'Hicyou', href: 'https://hicyou.com', src: 'https://hicyou.com/badge/featured-light.svg', alt: 'Featured on Hicyou' },
+  { title: 'neeed.directory', href: 'https://neeed.directory', src: 'https://neeed.directory/badges/neeed-badge-light.svg', alt: 'Featured on neeed.directory', w: 139 },
+  { title: 'ToolDirs', href: 'https://tooldirs.com', src: 'https://tooldirs.com/badge/badge_light.svg', alt: 'Featured on ToolDirs', w: 200, h: 54 },
+  { title: 'ShowMySites', href: 'https://www.showmysites.com', src: 'https://www.showmysites.com/static/backlink/name_logo.webp', alt: 'Listed on ShowMySites', w: 200, h: 40 },
+  { title: 'WebProjectList', href: 'https://www.webprojectlist.com/', src: 'https://www.webprojectlist.com/static/backlink/webprojectlist_name_logo.6a3366e98900.webp', alt: 'Listed on WebProjectList', w: 200, h: 40 },
+  // The supplied snippet had no alt attribute at all; added one.
+  { title: 'SpotStartups', href: 'https://spotstartups.com', src: 'https://spotstartups.com/badges/spotstartups.com_badge_light.svg', alt: 'Featured on SpotStartups', w: 175, h: 55 },
+  { title: 'Tools AI App', href: 'https://toolsaiapp.com/', src: 'https://toolsaiapp.com/wp-content/uploads/2025/12/badge.png', alt: 'Featured on Tools AI App', h: 54 },
+  { title: 'SaaSFame', href: 'https://saasfame.com/item/saasgrowai', src: 'https://saasfame.com/badge-light.svg', alt: 'Featured on saasfame.com', h: 54 },
+  { title: 'AI Website Directory', href: 'https://aiwebsitedirectory.com/tool/saasgrow-ai', src: 'https://aiwebsitedirectory.com/badges/saasgrow-ai/light.svg', alt: 'Launched on AI Website Directory', h: 55 },
+  { title: 'FreeAI', href: 'https://www.freeai.run', src: 'https://www.freeai.run/badge/badge_light.svg', alt: 'Featured on FreeAI', w: 200, h: 54 },
+  { title: 'Best AI Tool', href: 'https://www.bestaitool.co', src: 'https://www.bestaitool.co/badge/badge_light.svg', alt: 'Featured on Best AI Tool', w: 200, h: 54 },
+  { title: 'ToolFame', href: 'https://toolfame.com/item/saasgrowai', src: 'https://toolfame.com/badge-light.svg', alt: 'Featured on toolfame.com', h: 54 },
+  { title: 'Submit AI Tools', href: 'https://submitaitools.org', src: 'https://submitaitools.org/static_submitaitools/images/submitaitools.png', alt: 'Listed on Submit AI Tools', w: 200, h: 60 },
+  { title: 'Gets.Tools', href: 'https://gets.tools', src: 'https://gets.tools/badge/badge_light.svg', alt: 'Featured on Gets.Tools', w: 200, h: 54 },
+  { title: 'Turbo0', href: 'https://turbo0.com/item/saasgrowai', src: 'https://img.turbo0.com/badge-listed-light.svg', alt: 'Listed on Turbo0', h: 54 },
+  { title: 'LaunchBoard', href: 'https://launchboard.dev', src: 'https://launchboard.dev/launchboard-badge.png', alt: 'Launched on LaunchBoard', w: 240, h: 60 },
 ];
 
 const columns = [
@@ -83,24 +105,6 @@ const columns = [
     <div class="brand">
       <span class="wordmark">saasgrow<em>.ai</em></span>
       <p>{tally}</p>
-
-      <div class="badges">
-        {
-          badges.map((badge) => (
-            <a class="badge" href={badge.href} target="_blank" rel="noopener" title={badge.title}>
-              <img
-                src={badge.src}
-                alt={badge.alt}
-                width={badge.width}
-                height={badge.height}
-                style={`width:${badge.displayWidth}px`}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
-          ))
-        }
-      </div>
     </div>
 
     {
@@ -118,6 +122,26 @@ const columns = [
       ))
     }
   </div>
+
+  <section class="page featured" aria-labelledby="featured-on">
+    <h3 id="featured-on">Featured on</h3>
+    <div class="badges">
+      {
+        badges.map((badge) => (
+          <a class="badge" href={badge.href} target="_blank" rel="noopener" title={badge.title}>
+            <img
+              src={badge.src}
+              alt={badge.alt}
+              width={badge.w}
+              height={badge.h}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        ))
+      }
+    </div>
+  </section>
 
   <div class="page bottom">
     <span>© {year} saasgrow.ai</span>
@@ -161,30 +185,6 @@ const columns = [
     max-width: 34ch;
   }
 
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-top: 24px;
-  }
-
-  .badge {
-    display: inline-block;
-    line-height: 0;
-    opacity: 0.92;
-    transition: opacity var(--t-fast);
-  }
-
-  .badge:hover {
-    opacity: 1;
-  }
-
-  /* Width comes from each badge's displayWidth; height follows the aspect ratio. */
-  .badge img {
-    height: auto;
-  }
-
   h3 {
     font-size: 12px;
     text-transform: uppercase;
@@ -211,6 +211,42 @@ const columns = [
 
   a:hover {
     color: var(--on-dark);
+  }
+
+  .featured {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--dark-divider);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+
+  .badge {
+    display: inline-block;
+    line-height: 0;
+    opacity: 0.75;
+    transition: opacity var(--t-fast);
+  }
+
+  .badge:hover {
+    opacity: 1;
+  }
+
+  /*
+   * One uniform height for every badge, width derived from its own aspect ratio. The
+   * supplied snippets ranged from 32px to 105px tall; rendering them as given would
+   * produce a visibly ragged wall.
+   */
+  .badge img {
+    height: 34px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
   }
 
   .bottom {
