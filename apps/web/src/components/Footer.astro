@@ -1,4 +1,6 @@
 ---
+import type { Badge } from '../data/badge';
+
 interface Props {
   toolCount?: number;
   categoryCount?: number;
@@ -13,6 +15,27 @@ const tally =
   toolCount !== undefined && categoryCount !== undefined
     ? `${toolCount} tools across ${categoryCount} categories.`
     : 'A curated directory of SaaS growth tools.';
+
+/**
+ * Reciprocal directory badges, discovered by glob.
+ *
+ * Each badge is its own file in `data/badges/`, so adding one is a new file rather than
+ * an edit to a shared array — which is what keeps separate pull requests from colliding.
+ * Sorted by filename; the numeric prefixes fix display order.
+ *
+ * They render server-side and therefore sit in the HTML source rather than being
+ * injected after load — the same standard we hold our own makers to, and what decides
+ * whether a badge is visible to plain-HTML crawlers at all.
+ *
+ * They stay dofollow deliberately: our nofollow/sponsored policy governs outbound links
+ * to *listed tools*, where a dofollow link is earned by verifying a badge. A reciprocal
+ * directory membership is neither a listing nor an ad placement.
+ */
+const modules = import.meta.glob<{ badge: Badge }>('../data/badges/*.ts', { eager: true });
+
+const badges: Badge[] = Object.entries(modules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, module]) => module.badge);
 
 const columns = [
   {
@@ -62,6 +85,28 @@ const columns = [
       ))
     }
   </div>
+
+  {
+    badges.length > 0 && (
+      <section class="page featured" aria-labelledby="featured-on">
+        <h3 id="featured-on">Featured on</h3>
+        <div class="badges">
+          {badges.map((badge) => (
+            <a class="badge" href={badge.href} target="_blank" rel="noopener" title={badge.title}>
+              <img
+                src={badge.src}
+                alt={badge.alt}
+                width={badge.w}
+                height={badge.h}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <div class="page bottom">
     <span>© {year} saasgrow.ai</span>
@@ -131,6 +176,42 @@ const columns = [
 
   a:hover {
     color: var(--on-dark);
+  }
+
+  .featured {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--dark-divider);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+
+  .badge {
+    display: inline-block;
+    line-height: 0;
+    opacity: 0.75;
+    transition: opacity var(--t-fast);
+  }
+
+  .badge:hover {
+    opacity: 1;
+  }
+
+  /*
+   * One uniform height for every badge, width from its own aspect ratio. The supplied
+   * snippets ranged from 32px to 105px tall; rendering them as given produced a visibly
+   * ragged wall.
+   */
+  .badge img {
+    height: 34px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
   }
 
   .bottom {
